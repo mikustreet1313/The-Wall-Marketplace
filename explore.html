@@ -704,7 +704,7 @@ async function loadPublicPosts(){
       const saveButton=document.createElement('button');saveButton.type='button';saveButton.classList.toggle('active',saved);saveButton.textContent=`▣ Guardar (${saveCount})`;
       if(!viewer){likeButton.title='Inicia sesión para interactuar';saveButton.title='Inicia sesión para guardar';}
       const updateInteraction=async(type,button)=>{
-        if(!viewer){alert('Inicia sesión para dar Me gusta o guardar publicaciones.');return;}
+        if(!viewer){window.location.href='customer.html?returnTo='+encodeURIComponent(window.location.pathname+window.location.search+window.location.hash);return;}
         likeButton.disabled=true;saveButton.disabled=true;
         try{
           const exists=type==='LIKE'?liked:saved;
@@ -721,7 +721,7 @@ async function loadPublicPosts(){
       likeButton.addEventListener('click',()=>updateInteraction('LIKE',likeButton));
       saveButton.addEventListener('click',()=>updateInteraction('SAVE',saveButton));
       actions.append(likeButton,saveButton);
-      if(!viewer){const hint=document.createElement('span');hint.className='interaction-count';hint.textContent='Inicia sesión para ver y registrar interacciones';actions.append(hint);}
+      if(!viewer){const hint=document.createElement('span');hint.className='interaction-count';hint.textContent='Crea tu perfil para dar Me gusta y guardar publicaciones';actions.append(hint);}
       card.append(actions);
       list.append(card);
     }
