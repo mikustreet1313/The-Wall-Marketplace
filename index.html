@@ -366,6 +366,7 @@ let role=null, mainVision='THE STREET', secondary=[], customerCats=[];
 
 function showRoleChooser(){
   role=null;
+  $('#independentLogin').classList.remove('hidden');
   $('#roleChooser').classList.remove('hidden');
   $('#creatorForm').classList.add('hidden');
   $('#customerForm').classList.add('hidden');
@@ -503,6 +504,7 @@ $('#myProfileForm').addEventListener('submit',async e=>{
 
 function showLogin(){
   $('#join').scrollIntoView({behavior:'smooth'});
+  $('#independentLogin').classList.add('hidden');
   $('#roleChooser').classList.add('hidden');
   $('#creatorForm').classList.add('hidden');
   $('#customerForm').classList.add('hidden');
