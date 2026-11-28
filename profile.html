@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ee">
+<title>Perfil — THE WALL !</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--paper:#f5f3ee;--ink:#171717;--orange:#ff5a1f;--muted:#77756f;--line:rgba(23,23,23,.22)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif}
+.topbar{height:62px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(245,243,238,.95);z-index:5}
+.logo{font:700 23px "Space Grotesk";letter-spacing:-1.8px;color:inherit;text-decoration:none}.logo span{color:var(--orange)}
+.nav{display:flex;gap:22px;align-items:center}.nav a{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:inherit;text-decoration:none}
+main{padding:7vw 7vw;max-width:1200px;margin:auto}.eyebrow{font:10px "DM Mono";letter-spacing:.12em;color:var(--orange);text-transform:uppercase}
+h1{font:700 clamp(48px,9vw,100px)/.9 "Space Grotesk";letter-spacing:-.08em;margin:15px 0}
+#bio{max-width:650px;line-height:1.7;color:var(--muted);white-space:pre-wrap}
+.profile-meta{font:10px "DM Mono";letter-spacing:.1em;text-transform:uppercase;margin-top:18px}
+h2{font:700 clamp(30px,5vw,55px) "Space Grotesk";letter-spacing:-.06em;margin:65px 0 18px}
+.posts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+.post{border-top:1px solid var(--ink);padding:16px 0 24px;min-width:0}.post h3{font:700 24px "Space Grotesk";margin:0 0 10px}.post p{font-size:13px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.post img,.post video{width:100%;max-height:280px;object-fit:cover;margin-top:12px}
+.status{font-size:13px;color:var(--muted);line-height:1.6}
+@media(max-width:700px){.posts{grid-template-columns:1fr}.nav{gap:12px}.nav a{font-size:9px}main{padding:12vw 6vw}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="https://mikustreet1313.github.io/The-Wall-Marketplace/index.html">THE WALL<span> !</span></a>
+<nav class="nav"><a href="explore.html">EXPLORE</a><a href="join.html">JOIN THE WALL ↗</a></nav>
+</header>
+<main>
+<div class="eyebrow">THE WALL ! · COMMUNITY PROFILE</div>
+<h1 id="name">Cargando perfil…</h1>
+<p id="bio"></p>
+<div class="profile-meta" id="meta"></div>
+<h2>OBRAS PÚBLICAS</h2>
+<p class="status" id="status">Cargando obras…</p>
+<div class="posts" id="posts"></div>
+</main>
+<script>
+const SUPABASE_URL='https://qefvmxppuqmximwlinla.supabase.co';
+const SUPABASE_KEY='sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const id=new URLSearchParams(location.search).get('id');
+const nameEl=document.getElementById('name'),bioEl=document.getElementById('bio'),metaEl=document.getElementById('meta'),statusEl=document.getElementById('status'),postsEl=document.getElementById('posts');
+async function mediaUrl(path){const {data,error}=await client.storage.from('wall media').download(path);if(error)throw error;return URL.createObjectURL(data);}
+async function load(){
+ if(!id||!/^[0-9a-f-]{36}$/i.test(id)){nameEl.textContent='Perfil no disponible';statusEl.textContent='El enlace del perfil no es válido.';return;}
+ const {data:profile,error:profileError}=await client.from('profiles').select('display_name,username,bio,discipline,role').eq('id',id).maybeSingle();
+ if(profileError){nameEl.textContent='No se pudo cargar el perfil';statusEl.textContent='No se pudo acceder a la información pública del perfil. '+profileError.message;return;}
+ if(!profile){nameEl.textContent='Perfil no disponible';statusEl.textContent='Este perfil no existe o no está disponible.';return;}
+ nameEl.textContent=profile.display_name||profile.username||'Miembro de THE WALL';
+ bioEl.textContent=profile.bio||'Este usuario todavía no ha añadido una descripción.';
+ metaEl.textContent=[profile.role,profile.discipline].filter(Boolean).join(' · ');
+ const {data:posts,error}=await client.from('wall_posts').select('id,title,content,category,media_url,created_at').eq('creator_id',id).eq('visibility','PUBLIC').order('created_at',{ascending:false});
+ if(error){statusEl.textContent='No se pudieron cargar las obras públicas: '+error.message;return;}
+ if(!posts||!posts.length){statusEl.textContent='Este usuario todavía no tiene obras públicas.';return;}
+ statusEl.textContent=posts.length+' '+(posts.length===1?'OBRA PÚBLICA':'OBRAS PÚBLICAS');
+ for(const post of posts){
+  const card=document.createElement('article');card.className='post';
+  const cat=document.createElement('div');cat.className='eyebrow';cat.textContent=post.category||'CREATION';
+  const title=document.createElement('h3');title.textContent=post.title||'Untitled';
+  const body=document.createElement('p');body.textContent=post.content||'';
+  card.append(cat,title,body);
+  const {data:mediaRows}=await client.from('wall_post_media').select('media_url,media_type,display_order').eq('post_id',post.id).order('display_order',{ascending:true});
+  if(mediaRows?.length){for(const media of mediaRows){try{const url=await mediaUrl(media.media_url);const el=document.createElement(media.media_type==='video'?'video':'img');el.src=url;if(el.tagName==='VIDEO')el.controls=true;else el.alt=post.title||'Obra';card.append(el);}catch(e){}}}
+  else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Obra';card.append(img);}
+  postsEl.append(card);
+ }
+}
+load();
+</script>
+</body></html>
