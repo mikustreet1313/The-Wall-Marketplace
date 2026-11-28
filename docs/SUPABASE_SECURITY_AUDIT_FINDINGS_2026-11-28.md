@@ -1,6 +1,6 @@
 # Supabase security audit findings — 2026-11-28
 
-Source: user-exported read-only Supabase audit CSVs. This is a review of exported snapshots, not a live connection. No SQL changes were executed.
+Source: user-exported Supabase audit CSVs and a user-confirmed application of the narrow function-permission migration, followed by a successful new-account registration test. This is based on exported results, not a live database connection.
 
 ## Confirmed findings
 
@@ -26,9 +26,11 @@ The separate RLS-status export confirms RLS is enabled on `profiles`, `wall_post
 - The function uses schema-qualified references (`public.profiles`, `public.user_role`) and inserts the new user's id, display name, role and discipline.
 - It assigns `CREATOR` only when the submitted metadata role is exactly CREATOR (case-insensitive); otherwise it assigns `CUSTOMER`. It does not assign ADMIN from metadata.
 - The owner is `postgres`; the exported explicit ACL (`proacl`) is NULL.
-- The effective privilege check reports EXECUTE = true for `anon`, `authenticated`, `postgres`, `service_role`, and `supabase_auth_admin`.
-- A NULL ACL is consistent with PostgreSQL's default function ACL, which commonly grants EXECUTE to PUBLIC. The effective-privilege result confirms the listed roles can execute, but the CSV did not independently show the exact grant source.
-- A proposed, narrow hardening script has been added at `docs/PROPOSED_RESTRICT_HANDLE_NEW_USER_EXECUTE.sql`. It revokes only EXECUTE from PUBLIC, keeps the function owner intact, includes pre/post checks, and does not drop or recreate the existing trigger. It has NOT been executed. After applying, test registration with a new test account and verify profile creation; if `supabase_auth_admin` still has EXECUTE, inspect direct grants/membership rather than revoking blindly.
+- The initial effective-privilege export reported EXECUTE = true for `anon`, `authenticated`, `postgres`, `service_role`, and `supabase_auth_admin`.
+- A NULL ACL was consistent with PostgreSQL's default function ACL, which commonly grants EXECUTE to PUBLIC.
+- The narrow migration in `docs/PROPOSED_RESTRICT_HANDLE_NEW_USER_EXECUTE.sql` was subsequently applied by the user in Supabase. The post-change CSV confirmed `postgres = true` and `anon`, `authenticated`, `service_role`, and `supabase_auth_admin = false`.
+- The user then registered a new test account with role CUSTOMER. The subsequent query of `public.profiles` showed a newly created row with role `CUSTOMER` and timestamp `2026-11-28 14:58:54.288246+00`. This supports that the existing `auth.users` trigger continued creating profiles after PUBLIC EXECUTE was revoked.
+- No trigger drop/recreation was performed. No user/profile/post/media deletion was part of this change.
 
 ## Important limits of these exports
 
@@ -49,4 +51,4 @@ The separate RLS-status export confirms RLS is enabled on `profiles`, `wall_post
 
 ## Safety status
 
-No production SQL was run by this audit. No profiles, posts, media, storage objects, or auth users were modified or deleted.
+The function EXECUTE hardening migration was applied by the user in Supabase and its post-checks passed. A new CUSTOMER registration test also produced a corresponding `public.profiles` row. Other findings in this report remain review items; no other SQL changes are confirmed by the evidence here. No profiles, posts, media, storage objects, or auth users were deleted.
