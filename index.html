@@ -404,12 +404,13 @@ function showMyWall(user){
     wall.classList.add('hidden');wall.style.display='none';
     navLink.style.display='none';navLogout.style.display='none';if(navLogin)navLogin.style.display='inline';if(independentLogin)independentLogin.style.display='flex';return;
   }
-  wall.classList.remove('hidden');
+  // MY WALL now lives on its own page; the home page only shows its navigation link.
+  wall.classList.add('hidden');
+  wall.style.display='none';
   navLink.style.display='inline';
   navLogout.style.display='inline';
   if(navLogin)navLogin.style.display='none';
   if(independentLogin)independentLogin.style.display='none';
-  wall.style.display='block';
   const name=user.user_metadata?.display_name || user.email || 'Member';
   $('#myWallWelcome').textContent=name;
   $('#myWallBio').textContent='Your profile description will appear here.';
