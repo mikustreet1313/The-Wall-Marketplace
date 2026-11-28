@@ -18,7 +18,7 @@ h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margi
 .creator-link{display:inline-block;margin:0 0 30px;padding:10px 0;border-bottom:1px solid var(--orange);color:var(--orange);font:10px "DM Mono";letter-spacing:.1em;text-decoration:none}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:28px 0}
 .gallery img,.gallery video{width:100%;max-height:620px;object-fit:contain;background:#e6e2da}
-.commerce{border:1px solid var(--line);padding:22px;margin:26px 0;max-width:800px}.commerce[hidden]{display:none}.commerce h2{font:700 22px "Space Grotesk";margin:0 0 16px}.commerce-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.commerce-item{border-top:1px solid var(--line);padding-top:10px}.commerce-item span{display:block;font:10px "DM Mono";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.commerce-item strong{font-size:15px}.commerce-note{font-size:12px;line-height:1.6;color:var(--muted);margin:18px 0 0}.commerce-action{display:inline-block;margin-top:14px;padding:12px 16px;background:var(--ink);color:white;font:800 10px Manrope;text-transform:uppercase;letter-spacing:.08em;opacity:.55;cursor:not-allowed}.status{font-size:13px;color:var(--muted);line-height:1.6}
+.commerce{border:1px solid var(--line);padding:22px;margin:26px 0;max-width:800px}.commerce[hidden]{display:none}.commerce h2{font:700 22px "Space Grotesk";margin:0 0 16px}.commerce-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.commerce-item{border-top:1px solid var(--line);padding-top:10px}.commerce-item span{display:block;font:10px "DM Mono";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.commerce-item strong{font-size:15px}.commerce-note{font-size:12px;line-height:1.6;color:var(--muted);margin:18px 0 0}.commerce-action{display:inline-block;margin-top:14px;padding:12px 16px;background:var(--ink);color:white;font:800 10px Manrope;text-transform:uppercase;letter-spacing:.08em;opacity:.55;cursor:not-allowed}.purchase-controls{margin-top:20px;padding-top:18px;border-top:1px solid var(--line)}.purchase-controls[hidden]{display:none}.purchase-controls label{display:block;font:10px "DM Mono";letter-spacing:.1em;text-transform:uppercase;margin-bottom:8px}.purchase-controls input{width:110px;padding:11px;border:1px solid var(--line);background:transparent;font:14px Manrope}.purchase-controls button{display:block;margin-top:12px;padding:13px 18px;border:0;background:var(--orange);color:white;font:800 10px Manrope;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}.purchase-controls button:disabled{opacity:.5;cursor:wait}.purchase-controls a{display:inline-block;margin-top:12px;color:var(--orange);font:10px "DM Mono";text-transform:uppercase}.order-feedback{font-size:12px;line-height:1.6;margin-top:12px;color:var(--muted)}.status{font-size:13px;color:var(--muted);line-height:1.6}
 @media(max-width:700px){main{padding:12vw 6vw}.gallery{grid-template-columns:1fr}.nav{gap:12px}.nav a{font-size:9px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -39,6 +39,12 @@ h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margi
 <div class="commerce-grid" id="commerceGrid"></div>
 <p class="commerce-note" id="commerceNote"></p>
 <span class="commerce-action" id="commerceAction" aria-disabled="true">Próximamente</span>
+<div class="purchase-controls" id="purchaseControls" hidden>
+<label for="purchaseQuantity">Unidades que quieres reservar</label>
+<input id="purchaseQuantity" type="number" min="1" step="1" value="1" inputmode="numeric">
+<button type="button" id="createOrderBtn">Crear pedido y reservar 15 minutos ↗</button>
+<p class="order-feedback" id="orderFeedback" role="status" aria-live="polite">La reserva no supone ningún cobro. El pago todavía no está activado.</p>
+</div>
 </section>
 <div class="gallery" id="gallery"></div>
 <p class="status" id="status" aria-live="polite"></p>
@@ -47,7 +53,7 @@ h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margi
 const SUPABASE_URL='https://qefvmxppuqmximwlinla.supabase.co';
 const SUPABASE_KEY='sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const params=new URLSearchParams(location.search),id=params.get('id');
+const params=new URLSearchParams(location.search),id=params.get('id');\nconst purchaseControls=document.getElementById('purchaseControls'),purchaseQuantity=document.getElementById('purchaseQuantity'),createOrderBtn=document.getElementById('createOrderBtn'),orderFeedback=document.getElementById('orderFeedback');\nlet loadedPost=null;
 const titleEl=document.getElementById('title'),metaEl=document.getElementById('meta'),contentEl=document.getElementById('content'),galleryEl=document.getElementById('gallery'),statusEl=document.getElementById('status'),creatorLink=document.getElementById('creatorLink'),commerceEl=document.getElementById('commerce'),commerceGrid=document.getElementById('commerceGrid'),commerceNote=document.getElementById('commerceNote'),commerceAction=document.getElementById('commerceAction');
 function addCommerceItem(label,value){if(value===null||value===undefined||value==='')return;const item=document.createElement('div');item.className='commerce-item';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value;item.append(name,val);commerceGrid.append(item);}
 function money(value,currency){if(value===null||value===undefined)return '';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:currency||'EUR'}).format(Number(value));}catch(e){return Number(value).toFixed(2)+' '+(currency||'EUR');}}
@@ -59,8 +65,9 @@ function showCommerce(post){
   document.getElementById('commerceTitle').textContent='Información de venta';
   addCommerceItem('Precio',money(post.price,post.currency));
   addCommerceItem('Unidades disponibles',post.stock_quantity===null?'No especificadas':String(post.stock_quantity));
-  commerceNote.textContent='La compra estará disponible cuando conectemos el sistema seguro de pedidos y pagos.';
-  commerceAction.textContent='Compra próximamente';
+  commerceNote.textContent='Puedes crear un pedido con una reserva temporal de 15 minutos. Todavía no se realiza ningún cobro.';
+  commerceAction.textContent='Pedido sin pago inmediato';
+  purchaseControls.hidden=false;
  }else if(type==='AUCTION'){
   document.getElementById('commerceTitle').textContent='Información de subasta';
   addCommerceItem('Precio inicial',money(post.auction_start_price,post.currency));
@@ -79,6 +86,7 @@ async function load(){
  if(error||!post){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no existe o no está disponible públicamente.';return;}
  const visible=post.visibility==='PUBLIC'||(post.visibility==='SCHEDULED'&&post.scheduled_at&&new Date(post.scheduled_at)<=new Date());
  if(!visible){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no está disponible públicamente.';return;}
+ loadedPost=post;
  titleEl.textContent=post.title||'Untitled';
  metaEl.textContent=[post.category||'CREATION',post.created_at?new Date(post.created_at).toLocaleDateString():''].filter(Boolean).join(' · ');
  contentEl.textContent=post.content||'';
@@ -89,7 +97,36 @@ async function load(){
   for(const row of rows){try{const url=await loadMedia(row.media_url);const el=document.createElement(row.media_type==='video'?'video':'img');el.src=url;if(el.tagName==='VIDEO'){el.controls=true;el.preload='metadata';}else el.alt=post.title||'Imagen de la publicación';galleryEl.append(el);}catch(e){console.warn('No se pudo cargar un archivo multimedia',e);}}
  }else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Imagen';galleryEl.append(img);}
  statusEl.textContent='';
+ const {data:{user}}=await client.auth.getUser();
+ if(user&&user.id===post.creator_id){
+  purchaseControls.hidden=true;
+  if(post.publication_type==='FIXED_PRICE')orderFeedback.textContent='Esta es tu publicación. No puedes comprar tu propia obra.';
+ }
 }
+createOrderBtn.addEventListener('click',async()=>{
+ if(!loadedPost||loadedPost.publication_type!=='FIXED_PRICE')return;
+ const quantity=Number(purchaseQuantity.value);
+ if(!Number.isSafeInteger(quantity)||quantity<1){orderFeedback.textContent='Indica una cantidad válida, de al menos una unidad.';return;}
+ createOrderBtn.disabled=true;createOrderBtn.textContent='Comprobando…';orderFeedback.textContent='';
+ try{
+  const {data:{user},error:userError}=await client.auth.getUser();
+  if(userError)throw userError;
+  if(!user){
+   const returnTo=location.pathname+location.search;
+   location.href='login.html?returnTo='+encodeURIComponent(returnTo);
+   return;
+  }
+  if(user.id===loadedPost.creator_id)throw new Error('No puedes comprar tu propia publicación.');
+  const {data:orderId,error}=await client.rpc('create_fixed_price_order',{p_post_id:loadedPost.id,p_quantity:quantity});
+  if(error)throw error;
+  orderFeedback.textContent='Pedido creado correctamente. Tienes una reserva temporal de 15 minutos. No se ha realizado ningún cobro.';
+  createOrderBtn.textContent='Pedido creado ✓';
+  const link=document.createElement('a');link.href='orders.html';link.textContent='VER MIS PEDIDOS ↗';orderFeedback.append(document.createElement('br'),link);
+ }catch(error){
+  orderFeedback.textContent=error.message||'No se pudo crear el pedido. Inténtalo de nuevo.';
+  createOrderBtn.disabled=false;createOrderBtn.textContent='Crear pedido y reservar 15 minutos ↗';
+ }
+});
 load();
 </script>
 </body></html>
