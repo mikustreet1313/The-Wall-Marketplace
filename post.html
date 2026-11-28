@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ee">
+<title>Publicación — THE WALL !</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--paper:#f5f3ee;--ink:#171717;--orange:#ff5a1f;--muted:#77756f;--line:rgba(23,23,23,.22)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif}
+.topbar{height:62px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(245,243,238,.95);z-index:5}
+.logo{font:700 23px "Space Grotesk";letter-spacing:-1.8px;color:inherit;text-decoration:none}.logo span{color:var(--orange)}
+.nav{display:flex;gap:22px;align-items:center}.nav a{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:inherit;text-decoration:none}
+main{padding:6vw 7vw;max-width:1100px;margin:auto}.eyebrow{font:10px "DM Mono";letter-spacing:.12em;color:var(--orange);text-transform:uppercase}
+h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margin:15px 0 20px;overflow-wrap:anywhere}
+.content{font-size:15px;line-height:1.8;white-space:pre-wrap;overflow-wrap:anywhere;max-width:800px}
+.meta{font:10px "DM Mono";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 30px}
+.creator-link{display:inline-block;margin:0 0 30px;padding:10px 0;border-bottom:1px solid var(--orange);color:var(--orange);font:10px "DM Mono";letter-spacing:.1em;text-decoration:none}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:28px 0}
+.gallery img,.gallery video{width:100%;max-height:620px;object-fit:contain;background:#e6e2da}
+.status{font-size:13px;color:var(--muted);line-height:1.6}
+@media(max-width:700px){main{padding:12vw 6vw}.gallery{grid-template-columns:1fr}.nav{gap:12px}.nav a{font-size:9px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="https://mikustreet1313.github.io/The-Wall-Marketplace/index.html">THE WALL<span> !</span></a>
+<nav class="nav"><a href="explore.html">EXPLORE</a><a href="join.html">JOIN THE WALL ↗</a></nav>
+</header>
+<main>
+<div class="eyebrow">THE WALL ! · PUBLICATION</div>
+<h1 id="title">Cargando publicación…</h1>
+<div class="meta" id="meta"></div>
+<a id="creatorLink" class="creator-link" href="#" style="display:none">VER PERFIL DEL CREADOR ↗</a>
+<p class="content" id="content"></p>
+<div class="gallery" id="gallery"></div>
+<p class="status" id="status" aria-live="polite"></p>
+</main>
+<script>
+const SUPABASE_URL='https://qefvmxppuqmximwlinla.supabase.co';
+const SUPABASE_KEY='sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const params=new URLSearchParams(location.search),id=params.get('id');
+const titleEl=document.getElementById('title'),metaEl=document.getElementById('meta'),contentEl=document.getElementById('content'),galleryEl=document.getElementById('gallery'),statusEl=document.getElementById('status'),creatorLink=document.getElementById('creatorLink');
+async function loadMedia(path){const {data,error}=await client.storage.from('wall media').download(path);if(error)throw error;return URL.createObjectURL(data);}
+async function load(){
+ if(!id||!/^[0-9a-f-]{36}$/i.test(id)){titleEl.textContent='Publicación no disponible';statusEl.textContent='El enlace no es válido.';return;}
+ const {data:post,error}=await client.from('wall_posts').select('id,creator_id,title,content,category,media_url,created_at,visibility,scheduled_at').eq('id',id).maybeSingle();
+ if(error||!post){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no existe o no está disponible públicamente.';return;}
+ const visible=post.visibility==='PUBLIC'||(post.visibility==='SCHEDULED'&&post.scheduled_at&&new Date(post.scheduled_at)<=new Date());
+ if(!visible){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no está disponible públicamente.';return;}
+ titleEl.textContent=post.title||'Untitled';
+ metaEl.textContent=[post.category||'CREATION',post.created_at?new Date(post.created_at).toLocaleDateString():''].filter(Boolean).join(' · ');
+ contentEl.textContent=post.content||'';
+ creatorLink.href='profile.html?id='+encodeURIComponent(post.creator_id);creatorLink.style.display='inline-block';
+ const {data:rows,error:mediaError}=await client.from('wall_post_media').select('media_url,media_type,display_order').eq('post_id',post.id).order('display_order',{ascending:true});
+ if(!mediaError&&rows?.length){
+  for(const row of rows){try{const url=await loadMedia(row.media_url);const el=document.createElement(row.media_type==='video'?'video':'img');el.src=url;if(el.tagName==='VIDEO'){el.controls=true;el.preload='metadata';}else el.alt=post.title||'Imagen de la publicación';galleryEl.append(el);}catch(e){console.warn('No se pudo cargar un archivo multimedia',e);}}
+ }else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Imagen';galleryEl.append(img);}
+ statusEl.textContent='';
+}
+load();
+</script>
+</body></html>
