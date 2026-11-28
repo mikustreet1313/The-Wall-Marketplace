@@ -14,7 +14,7 @@ Fecha: 28-11-2026
 ## Preparado en GitHub
 - `post.html`: selector de unidades y acción para crear un pedido con reserva temporal; solicita inicio de sesión si hace falta.
 - `login.html`: admite volver a la publicación solicitada después de iniciar sesión y conserva el destino al elegir registrarse.
-- `join.html`: conserva el destino al elegir el tipo de cuenta.
+- `join.html`: pasa el destino al elegir el tipo de cuenta. El registro de cliente ya admite volver al destino; el retorno tras un registro nuevo de creador queda pendiente de ajustar.
 - `orders.html`: nueva página privada para consultar pedidos como comprador y como vendedor; la consulta queda filtrada por RLS.
 - `index.html` y `my-wall.html`: enlace a Mis pedidos.
 - `creator-dashboard.html`: la tarjeta Mis ventas y pedidos abre la página de pedidos.
@@ -31,7 +31,7 @@ Fecha: 28-11-2026
 ## Pruebas pendientes con el usuario
 1. Abrir una publicación pública de tipo `FIXED_PRICE` y comprobar que aparecen los controles.
 2. Como visitante, pulsar crear pedido y verificar que se solicita iniciar sesión.
-3. Iniciar sesión y volver a la publicación.
+3. Iniciar sesión y volver a la publicación. Si se crea una cuenta nueva de cliente, comprobar también el retorno a la publicación.
 4. Crear un pedido de prueba con una cuenta distinta a la del creador.
 5. Confirmar que aparece en `orders.html` como compra y que el creador puede verla como venta.
 6. Comprobar que otro usuario no puede consultar ese pedido.
