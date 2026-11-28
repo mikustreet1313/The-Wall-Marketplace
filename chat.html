@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5f3ee">
+<title>Chat entre creadores — THE WALL !</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--paper:#f5f3ee;--ink:#171717;--orange:#ff5a1f;--muted:#77756f;--line:rgba(23,23,23,.2)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif}
+.topbar{height:62px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(245,243,238,.96);z-index:5}
+.logo{font:700 23px "Space Grotesk";letter-spacing:-1.8px;color:inherit;text-decoration:none}.logo span{color:var(--orange)}
+.nav{display:flex;gap:18px}.nav a{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:inherit;text-decoration:none}
+main{max-width:1180px;margin:auto;padding:5vw}
+.eyebrow{font:10px "DM Mono";letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+h1{font:700 clamp(46px,8vw,82px)/.9 "Space Grotesk";letter-spacing:-.08em;margin:15px 0}
+.intro{font-size:13px;line-height:1.6;color:var(--muted);max-width:620px}
+.chat-layout{display:grid;grid-template-columns:310px minmax(0,1fr);border:1px solid var(--line);min-height:570px;margin-top:30px}
+.sidebar{border-right:1px solid var(--line);padding:18px;min-width:0}
+.sidebar h2,.thread-head{font:700 19px "Space Grotesk";margin:0 0 16px}
+#conversationList{display:grid;gap:8px}
+.conversation{display:block;width:100%;text-align:left;padding:13px;border:1px solid transparent;background:transparent;cursor:pointer}
+.conversation.active{border-color:var(--ink);background:#ebe8e0}
+.conversation strong{display:block;font-size:13px}.conversation small{display:block;color:var(--muted);font:10px "DM Mono";margin-top:5px}
+.thread{display:flex;flex-direction:column;min-width:0;min-height:570px}
+.thread-head{padding:18px 20px;border-bottom:1px solid var(--line);margin:0}
+#messages{padding:20px;display:flex;flex:1;flex-direction:column;gap:10px;overflow:auto;max-height:490px}
+.message{max-width:78%;padding:11px 14px;background:#e8e5dd;align-self:flex-start;overflow-wrap:anywhere}
+.message.mine{background:var(--ink);color:white;align-self:flex-end}
+.message p{font-size:13px;line-height:1.5;margin:0;white-space:pre-wrap}
+.message time{display:block;font:9px "DM Mono";opacity:.65;margin-top:7px}
+#messageForm{display:flex;gap:10px;padding:15px 18px;border-top:1px solid var(--line)}
+#messageInput{flex:1;min-width:0;resize:vertical;min-height:44px;max-height:130px;padding:12px;border:1px solid var(--line);background:transparent;font:13px Manrope}
+#messageForm button,.toolbar button{border:0;background:var(--orange);color:white;padding:0 18px;font:800 10px Manrope;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#messageForm button:disabled{opacity:.5}
+.toolbar{display:flex;justify-content:flex-end;margin-top:12px}.toolbar button{padding:10px 14px;background:transparent;color:var(--ink);border:1px solid var(--ink)}
+.notice{padding:18px;color:var(--muted);font-size:12px;line-height:1.7}
+@media(max-width:720px){main{padding:10vw 5vw}.chat-layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.thread{min-height:480px}.nav{gap:10px}.nav a{font-size:9px}}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<header class="topbar"><a class="logo" href="index.html">THE WALL<span> !</span></a><nav class="nav"><a href="explore.html">EXPLORE</a><a href="my-wall.html">MY WALL</a><a href="orders.html">MIS PEDIDOS</a></nav></header>
+<main>
+<div class="eyebrow">THE WALL ! · CREATOR COMMUNITY</div>
+<h1>CHAT ENTRE CREADORES.</h1>
+<p class="intro">Conversaciones privadas entre creadores. Solo los dos participantes pueden consultar los mensajes.</p>
+<div class="toolbar"><button id="refreshBtn" type="button">Actualizar ↻</button></div>
+<div class="chat-layout">
+<aside class="sidebar"><h2>Conversaciones</h2><div id="conversationList" class="notice">Cargando conversaciones…</div></aside>
+<section class="thread">
+<h2 class="thread-head" id="threadTitle">Selecciona una conversación</h2>
+<div id="messages" class="notice" role="status" aria-live="polite">Tus conversaciones aparecerán aquí.</div>
+<form id="messageForm" hidden><textarea id="messageInput" maxlength="4000" placeholder="Escribe un mensaje…" required></textarea><button type="submit" id="sendBtn">Enviar ↗</button></form>
+</section>
+</div>
+</main>
+<script>
+const SUPABASE_URL='https://qefvmxppuqmximwlinla.supabase.co';
+const SUPABASE_KEY='sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_';
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const list=document.getElementById('conversationList'),messages=document.getElementById('messages'),title=document.getElementById('threadTitle'),form=document.getElementById('messageForm'),input=document.getElementById('messageInput'),sendBtn=document.getElementById('sendBtn');
+let currentUser=null,activeConversation=null,conversationCache=[],profileNames={};
+const params=new URLSearchParams(location.search);
+function safeText(value,fallback){return value||fallback;}
+function nameFor(id){return profileNames[id]||'Creador de THE WALL';}
+function timeLabel(value){return new Date(value).toLocaleString();}
+async function requireCreator(){
+ const {data:{user},error}=await client.auth.getUser();
+ if(error||!user){location.replace('login.html?returnTo='+encodeURIComponent(location.pathname+location.search));return false;}
+ const {data:profile,error:profileError}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();
+ if(profileError||profile?.role!=='CREATOR'){list.textContent='El chat privado está disponible únicamente para cuentas CREATOR.';return false;}
+ currentUser=user;return true;
+}
+async function loadConversations(){
+ const {data:rows,error}=await client.from('creator_conversations').select('id,participant_a,participant_b,updated_at').order('updated_at',{ascending:false});
+ if(error){list.textContent='No se pudieron cargar las conversaciones: '+error.message;return;}
+ conversationCache=rows||[];
+ const otherIds=[...new Set(conversationCache.map(c=>c.participant_a===currentUser.id?c.participant_b:c.participant_a))];
+ if(otherIds.length){
+  const {data:profiles}=await client.from('profiles').select('id,display_name,username').in('id',otherIds);
+  profileNames={};(profiles||[]).forEach(p=>profileNames[p.id]=p.display_name||p.username||'Creador de THE WALL');
+ }
+ list.replaceChildren();
+ if(!conversationCache.length){list.textContent='Todavía no tienes conversaciones. Visita el perfil público de otro creador y pulsa CHAT CON CREADOR para empezar.';list.className='notice';return;}
+ list.className='';
+ for(const c of conversationCache){
+  const other=c.participant_a===currentUser.id?c.participant_b:c.participant_a;
+  const btn=document.createElement('button');btn.type='button';btn.className='conversation'+(activeConversation===c.id?' active':'');
+  const strong=document.createElement('strong');strong.textContent=nameFor(other);
+  const small=document.createElement('small');small.textContent='ABRIR CONVERSACIÓN ↗';
+  btn.append(strong,small);btn.addEventListener('click',()=>openConversation(c.id));list.append(btn);
+ }
+ if(activeConversation&&!conversationCache.some(c=>c.id===activeConversation)){activeConversation=null;}
+ if(!activeConversation&&params.get('conversation')&&conversationCache.some(c=>c.id===params.get('conversation')))activeConversation=params.get('conversation');
+ if(!activeConversation&&conversationCache.length)activeConversation=conversationCache[0].id;
+ if(activeConversation)await openConversation(activeConversation,false);
+}
+async function openConversation(id,updateUrl=true){
+ const conversation=conversationCache.find(c=>c.id===id);if(!conversation)return;
+ activeConversation=id;
+ const other=conversation.participant_a===currentUser.id?conversation.participant_b:conversation.participant_a;
+ title.textContent=nameFor(other);
+ form.hidden=false;
+ if(updateUrl){const url=new URL(location.href);url.searchParams.set('conversation',id);history.replaceState({},'',url);}
+ [...list.querySelectorAll('.conversation')].forEach((el,i)=>el.classList.toggle('active',conversationCache[i]?.id===id));
+ await loadMessages();
+}
+async function loadMessages(){
+ if(!activeConversation)return;
+ const {data:rows,error}=await client.from('creator_messages').select('id,sender_id,body,created_at').eq('conversation_id',activeConversation).order('created_at',{ascending:true}).limit(300);
+ if(error){messages.textContent='No se pudieron cargar los mensajes: '+error.message;return;}
+ const wasNearBottom=messages.scrollHeight-messages.scrollTop-messages.clientHeight<80;
+ messages.replaceChildren();
+ if(!rows?.length){messages.textContent='Esta conversación está abierta. Escribe el primer mensaje.';messages.className='notice';return;}
+ messages.className='';
+ for(const row of rows){
+  const item=document.createElement('article');item.className='message'+(row.sender_id===currentUser.id?' mine':'');
+  const body=document.createElement('p');body.textContent=row.body;
+  const time=document.createElement('time');time.textContent=timeLabel(row.created_at);
+  item.append(body,time);messages.append(item);
+ }
+ if(wasNearBottom)messages.scrollTop=messages.scrollHeight;
+}
+form.addEventListener('submit',async e=>{
+ e.preventDefault();const body=input.value.trim();if(!body||!activeConversation)return;
+ sendBtn.disabled=true;
+ const {error}=await client.from('creator_messages').insert({conversation_id:activeConversation,sender_id:currentUser.id,body});
+ sendBtn.disabled=false;
+ if(error){alert('No se pudo enviar el mensaje: '+error.message);return;}
+ input.value='';await loadMessages();await loadConversations();
+});
+document.getElementById('refreshBtn').addEventListener('click',async()=>{await loadConversations();if(activeConversation)await loadMessages();});
+(async()=>{if(await requireCreator())await loadConversations();})();
+setInterval(()=>{if(currentUser&&activeConversation)loadMessages();},7000);
+</script>
+</body></html>
