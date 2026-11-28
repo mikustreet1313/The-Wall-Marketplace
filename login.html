@@ -55,6 +55,16 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const form=document.getElementById('loginForm');
 const status=document.getElementById('status');
 const submit=document.getElementById('submitBtn');
+function getSafeReturnTo(){
+ const raw=new URLSearchParams(window.location.search).get('returnTo');
+ if(!raw)return 'index.html';
+ try{
+  const target=new URL(raw,window.location.origin);
+  if(target.origin!==window.location.origin||!target.pathname.startsWith('/The-Wall-Marketplace/'))return 'index.html';
+  return target.pathname+target.search+target.hash;
+ }catch(e){return 'index.html';}
+}
+const returnTo=getSafeReturnTo();
 form.addEventListener('submit',async event=>{
  event.preventDefault();
  submit.disabled=true;
@@ -66,11 +76,11 @@ form.addEventListener('submit',async event=>{
  });
  submit.disabled=false;
  if(error){status.style.color='#b42318';status.textContent=error.message;return;}
- status.textContent='Sesión iniciada. Entrando en THE WALL…';
- window.location.href='index.html';
+ status.textContent='Sesión iniciada. Volviendo a THE WALL…';
+ window.location.replace(returnTo);
 });
 supabaseClient.auth.getSession().then(({data})=>{
- if(data.session)window.location.href='index.html';
+ if(data.session)window.location.replace(returnTo);
 });
 </script>
 </body>
