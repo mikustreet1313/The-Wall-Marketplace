@@ -86,7 +86,7 @@
 <body>
 <header class="topbar">
   <a class="logo" href="#" aria-label="THE WALL inicio">THE WALL<span> !</span></a>
-  <nav class="nav"><a href="#wall">Explore</a><a href="#manifesto">Manifesto</a><a id="myWallNav" href="#my-wall" style="display:none">MY WALL</a><button type="button" id="navLoginBtn" class="nav-cta">LOG IN ↗</button><button type="button" id="navLogoutBtn" style="display:none">LOG OUT</button><a class="nav-cta" href="#join">Join the wall ↗</a></nav>
+  <nav class="nav"><a href="#wall">Explore</a><a href="#manifesto">Manifesto</a><a id="myWallNav" href="#my-wall" style="display:none">MY WALL</a><a id="navLoginBtn" class="nav-cta" href="login.html">LOG IN ↗</a><button type="button" id="navLogoutBtn" style="display:none">LOG OUT</button><a class="nav-cta" href="#join">Join the wall ↗</a></nav>
 </header>
 <main>
 <section class="hero">
@@ -138,7 +138,7 @@
   <div class="join-intro"><div class="eyebrow">03 / Become part of it</div><h2>PUT YOUR<br>NAME ON<br><span style="color:var(--orange)">THE WALL.</span></h2><p>Entra como creador o descubre nuevas voces. Este es el primer paso para construir tu espacio.</p></div>
   <div class="form-panel">
     <h3>Find your place.</h3><p>Empieza eligiendo cómo quieres formar parte.</p>
-    <div class="form-actions" id="independentLogin"><button class="pill primary" type="button" data-open-login>YA TENGO CUENTA · INICIAR SESIÓN ↗</button></div>
+    <div class="form-actions" id="independentLogin"><a class="pill primary" href="login.html">YA TENGO CUENTA · INICIAR SESIÓN ↗</a></div>
     <div class="role-switch" id="roleChooser">
       <button class="role" type="button" data-role="creator"><strong>I'm a creator ↗</strong><small>Quiero mostrar lo que hago</small></button>
       <button class="role" type="button" data-role="customer"><strong>I'm here to explore ↗</strong><small>Quiero descubrir talento</small></button>
@@ -154,7 +154,7 @@
       <div class="field"><label>Secondary visions · Choose up to 2</label><div class="choices" id="secondaryVisions"><button type="button" class="choice">THE STREET</button><button type="button" class="choice">THE CITY</button><button type="button" class="choice">THE NATIONAL</button><button type="button" class="choice">THE WORLD</button><button type="button" class="choice">THE CULTURE</button><button type="button" class="choice">THE DIGITAL</button></div></div>
       <div class="field"><label for="creatorFuture">Where do you see your project in 5 years?</label><textarea id="creatorFuture" placeholder="Describe the future you're building..."></textarea></div>
       <div class="form-actions"><button class="pill primary" type="submit">Create my profile ↗</button></div>
-      <p class="status">¿Ya tienes cuenta? <button class="back-choice" type="button" data-show-login>INICIA SESIÓN ↗</button></p>
+      <p class="status">¿Ya tienes cuenta? <a class="back-choice" href="login.html">INICIA SESIÓN ↗</a></p>
       <p class="status" id="creatorStatus" aria-live="polite">Tu cuenta y perfil se guardarán de forma segura.</p>
     </form>
     <form id="customerForm" class="hidden">
@@ -166,7 +166,7 @@
       <div class="field"><label>What do you want to discover?</label><div class="choices" id="customerCategories"><button type="button" class="choice">Fashion</button><button type="button" class="choice">Painting</button><button type="button" class="choice">Sculpture</button><button type="button" class="choice">Tattoo</button><button type="button" class="choice">Photography</button><button type="button" class="choice">Music</button><button type="button" class="choice">Dance</button><button type="button" class="choice">Digital art</button><button type="button" class="choice">Handmade</button><button type="button" class="choice">Other</button></div></div>
       <div class="field"><label for="customerLocation">Your city / location</label><input id="customerLocation" placeholder="Ej. Vitoria-Gasteiz"></div>
       <div class="form-actions"><button class="pill" type="button" id="locateBtn">Use my location ↗</button><button class="pill primary" type="submit">Start exploring ↗</button></div>
-      <p class="status">¿Ya tienes cuenta? <button class="back-choice" type="button" data-show-login>INICIA SESIÓN ↗</button></p>
+      <p class="status">¿Ya tienes cuenta? <a class="back-choice" href="login.html">INICIA SESIÓN ↗</a></p>
       <p class="status" id="customerStatus" aria-live="polite">Tus preferencias se guardarán en tu cuenta.</p>
       <p class="status" id="locationStatus">Puedes escribir tu ciudad manualmente. Solo se solicita ubicación si pulsas el botón.</p>
     </form>
@@ -511,8 +511,6 @@ function showLogin(){
   $('#loginForm').classList.remove('hidden');
   $('#savedMessage').classList.add('hidden');
 }
-$$('[data-show-login], [data-open-login]').forEach(btn=>btn.addEventListener('click',showLogin));
-$('#navLoginBtn').addEventListener('click',showLogin);
 $('#backToRegister').addEventListener('click',showRoleChooser);
 
 $('#creatorForm').addEventListener('submit',async e=>{
