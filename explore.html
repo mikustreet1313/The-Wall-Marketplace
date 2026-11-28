@@ -22,6 +22,9 @@
 .public-post-card a{color:var(--orange);font:10px "DM Mono";letter-spacing:.08em}
 .profile-link{display:inline-block;margin:0 0 14px;padding:9px 0;border-bottom:1px solid var(--orange);color:var(--orange);font:10px "DM Mono";letter-spacing:.1em;text-decoration:none;text-transform:uppercase}
 .profile-link:hover{color:var(--ink);border-color:var(--ink)}
+.publication-link{display:inline-block;margin:0 14px 14px 0;padding:9px 0;border-bottom:1px solid var(--ink);color:var(--ink);font:10px "DM Mono";letter-spacing:.1em;text-decoration:none;text-transform:uppercase}
+.publication-link:hover{color:var(--orange);border-color:var(--orange)}
+.publication-title-link{color:inherit;text-decoration:none}.publication-title-link:hover{color:var(--orange)}
 @media(max-width:700px){.public-posts-grid{grid-template-columns:1fr}}
 
 /* THE WALL — controles editoriales sin casillas ni recuadros */
@@ -689,9 +692,10 @@ async function loadPublicPosts(){
       const card=document.createElement('article');card.className='public-post-card';card.id='post-'+post.id;
       const category=document.createElement('div');category.className='post-category';category.textContent=post.category||'CREATION';
       const profileLink=document.createElement('a');profileLink.className='profile-link';profileLink.href='profile.html?id='+encodeURIComponent(post.creator_id);profileLink.textContent='VER PERFIL ↗';
-      const title=document.createElement('h3');title.textContent=post.title||'Untitled';
+      const publicationLink=document.createElement('a');publicationLink.className='publication-link';publicationLink.href='post.html?id='+encodeURIComponent(post.id);publicationLink.textContent='VER PUBLICACIÓN ↗';
+      const titleLink=document.createElement('a');titleLink.className='publication-title-link';titleLink.href='post.html?id='+encodeURIComponent(post.id);const title=document.createElement('h3');title.textContent=post.title||'Untitled';titleLink.append(title);
       const content=document.createElement('p');content.textContent=post.content||'';
-      card.append(category,profileLink,title,content);
+      card.append(category,profileLink,publicationLink,titleLink,content);
       const galleryItems=mediaByPost[post.id]||[];
       if(galleryItems.length)addMediaGallery(card,galleryItems,post.title);
       else if(post.media_url && /^https?:\/\//i.test(post.media_url)){
