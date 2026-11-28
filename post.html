@@ -64,7 +64,7 @@ function showCommerce(post){
  if(type==='FIXED_PRICE'){
   document.getElementById('commerceTitle').textContent='Información de venta';
   addCommerceItem('Precio',money(post.price,post.currency));
-  addCommerceItem('Unidades disponibles',post.stock_quantity===null?'No especificadas':String(post.stock_quantity));
+  addCommerceItem('Stock publicado',post.stock_quantity===null?'No especificado':String(post.stock_quantity));
   commerceNote.textContent='Puedes crear un pedido con una reserva temporal de 15 minutos. Todavía no se realiza ningún cobro.';
   commerceAction.textContent='Pedido sin pago inmediato';
   purchaseControls.hidden=false;
