@@ -684,7 +684,7 @@ async function loadPublicPosts(){
     const countsByPost={};
     for(const row of (countRows||[]))countsByPost[row.post_id]=row;
     for(const post of posts){
-      const card=document.createElement('article');card.className='public-post-card';
+      const card=document.createElement('article');card.className='public-post-card';card.id='post-'+post.id;
       const category=document.createElement('div');category.className='post-category';category.textContent=post.category||'CREATION';
       const title=document.createElement('h3');title.textContent=post.title||'Untitled';
       const content=document.createElement('p');content.textContent=post.content||'';
@@ -704,7 +704,7 @@ async function loadPublicPosts(){
       const saveButton=document.createElement('button');saveButton.type='button';saveButton.classList.toggle('active',saved);saveButton.textContent=`▣ Guardar (${saveCount})`;
       if(!viewer){likeButton.title='Inicia sesión para interactuar';saveButton.title='Inicia sesión para guardar';}
       const updateInteraction=async(type,button)=>{
-        if(!viewer){window.location.href='customer.html?returnTo='+encodeURIComponent(window.location.pathname+window.location.search+window.location.hash);return;}
+        if(!viewer){window.location.href='customer.html?returnTo='+encodeURIComponent(window.location.pathname+window.location.search+'#post-'+post.id);return;}
         likeButton.disabled=true;saveButton.disabled=true;
         try{
           const exists=type==='LIKE'?liked:saved;
