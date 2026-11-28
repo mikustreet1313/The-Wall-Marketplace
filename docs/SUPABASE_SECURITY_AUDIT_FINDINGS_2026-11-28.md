@@ -1,6 +1,6 @@
 # Supabase security audit findings — 2026-11-28
 
-Source: user-exported Supabase audit CSVs and a user-confirmed application of the narrow function-permission migration, followed by a successful new-account registration test. This is based on exported results, not a live database connection.
+Source: user-exported Supabase audit CSVs and user-confirmed SQL changes and tests. This report is based on exported results and user-provided execution confirmations, not a live database connection.
 
 ## Confirmed findings
 
@@ -11,8 +11,21 @@ There is no `account_status` or `closed_at`. The proposed account-closure migrat
 ### 2. Current creator write policies do not check account status
 The exported policies for `wall_posts` and `wall_post_media` authorize INSERT/UPDATE/DELETE mainly by checking `creator_id = auth.uid()`. Since no account-status field exists, these policies cannot enforce the planned closed-account restriction.
 
-### 3. Storage read policy appears broader than its name
-The policy on `storage.objects` named `Anyone can view public post media files` checks the bucket id and whether an entry exists in `wall_post_media` with `m.media_url = objects.name`. It does not join to `wall_posts` or check `visibility = PUBLIC` (or an already-published scheduled post). If `media_url` stores the object path, this may allow anonymous reads of media attached to private posts. Verify the stored path format and replace this policy with one that checks the parent post's public visibility before changing it.
+### 3. Storage read policy was broader than its name; narrow correction applied and verified
+The original `storage.objects` policy named `Anyone can view public post media files` checked the bucket id and whether an entry existed in `wall_post_media` with `m.media_url = objects.name`. It did not check the parent post's visibility.
+
+The user supplied a sample `media_url` value in the form `<creator_id>/<post_id>/<filename>`, matching the expected object-path structure. The exported `wall_post_media` SELECT policy allowed the creator's own media or media whose parent post was `PUBLIC` or `SCHEDULED` with `scheduled_at <= now()`. The `wall_posts` SELECT policy used the same visibility conditions, plus creator ownership.
+
+The user executed a replacement policy on `storage.objects`. The new `Anyone can view public post media files` policy:
+- is limited to bucket `wall media`;
+- joins `public.wall_post_media` to `public.wall_posts` using the media row's `post_id`;
+- permits reads through this policy only for `PUBLIC` posts or `SCHEDULED` posts whose `scheduled_at` is at or before `now()`.
+
+The user confirmed successful execution. A subsequent query of `pg_policies` returned the updated policy definition with the join and visibility checks, confirming that the policy is stored in PostgreSQL.
+
+The separate `Creators view own media` policy was retained, as were the creator upload, update, and delete policies. No posts, media rows, storage objects, or user accounts were deleted or changed by this policy update.
+
+**Remaining verification:** the policy definition has been verified, but end-to-end anonymous download behavior has not yet been tested. Test that an anonymous visitor can load a public post's image and cannot load a private post's image. Also retest that the creator can still view their own private-post media.
 
 ### 4. Extra table privileges are granted
 The export shows `TRUNCATE`, `TRIGGER`, and `REFERENCES` privileges for `anon` and/or `authenticated` on several public tables. These are not needed by the browser app's normal CRUD flows. Review effective grants and revoke unnecessary privileges, especially `TRUNCATE`, from API roles. Do not apply a blanket revoke until default privileges and required app operations have been checked.
@@ -32,23 +45,26 @@ The separate RLS-status export confirms RLS is enabled on `profiles`, `wall_post
 - The user then registered a new test account with role CUSTOMER. The subsequent query of `public.profiles` showed a newly created row with role `CUSTOMER` and timestamp `2026-11-28 14:58:54.288246+00`. This supports that the existing `auth.users` trigger continued creating profiles after PUBLIC EXECUTE was revoked.
 - No trigger drop/recreation was performed. No user/profile/post/media deletion was part of this change.
 
-## Important limits of these exports
+## Important limits of these exports and confirmations
 
 - They do not show effective inherited/schema-level privileges or default privileges.
-- They do not inspect actual `media_url` values or prove that a private file is currently readable.
+- The media sample confirms the path format for the supplied row, not every stored media row.
+- The storage policy definition is verified, but anonymous download behavior has not yet been tested end-to-end.
 - They do not show all ACL paths and role memberships.
 - They are point-in-time exports; they are not a live connection.
 
 ## Safe next checks
 
-1. Inspect ACL entries for `handle_new_user()` and role memberships if any role retains EXECUTE after the proposed PUBLIC revoke.
-2. Apply the proposed function hardening only after review, then test a new test-account registration.
-3. Inspect sample `wall_post_media.media_url` values (paths only; no personal data) and compare with `storage.objects.name`.
-4. Test anonymous access to a private-post media object in a controlled test post.
-5. Review and prepare narrowly scoped changes for storage visibility and account-status enforcement.
-6. Review effective grants and default privileges before revoking unnecessary API-role privileges.
-7. Only after review, apply migrations in a controlled sequence and retest public media, private posts, profile editing, creator uploads, likes, and saved posts.
+1. Test anonymous access to a public-post media object and confirm that a private-post media object is denied.
+2. Confirm a creator can still view their own media attached to a private post.
+3. Review effective grants and default privileges before revoking unnecessary API-role privileges.
+4. Review account-status enforcement and plan a safe account-closure implementation.
+5. After review, retest public media, private posts, profile editing, creator uploads, likes, and saved posts.
 
 ## Safety status
 
-The function EXECUTE hardening migration was applied by the user in Supabase and its post-checks passed. A new CUSTOMER registration test also produced a corresponding `public.profiles` row. Other findings in this report remain review items; no other SQL changes are confirmed by the evidence here. No profiles, posts, media, storage objects, or auth users were deleted.
+The function EXECUTE hardening migration was applied by the user in Supabase and its post-checks passed. A new CUSTOMER registration test also produced a corresponding `public.profiles` row.
+
+The storage read-policy correction was applied by the user and its stored definition was verified through `pg_policies`. End-to-end anonymous and creator media-access tests remain pending.
+
+No profiles, posts, media, storage objects, or auth users were deleted. No other SQL changes are confirmed by the evidence in this report.
