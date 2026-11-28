@@ -20,6 +20,8 @@
 .public-post-card img{width:100%;max-height:280px;object-fit:cover;margin:10px 0}
 .media-gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.media-gallery img,.media-gallery video{display:block;width:100%;max-height:280px;aspect-ratio:4/3;object-fit:cover;background:#dedbd3;cursor:zoom-in}.media-gallery video{cursor:default}.media-gallery .media-main{grid-column:1/-1}.media-lightbox{border:0;padding:0;background:#111;max-width:min(92vw,1100px);max-height:90vh}.media-lightbox::backdrop{background:rgba(0,0,0,.88)}.media-lightbox img{display:block;max-width:90vw;max-height:85vh;object-fit:contain}.media-lightbox button{position:absolute;top:8px;right:8px;background:#fff;color:#111;border:0;border-radius:50%;width:36px;height:36px;font-size:22px;cursor:pointer}.media-help{font-size:11px;color:var(--muted);line-height:1.5}
 .public-post-card a{color:var(--orange);font:10px "DM Mono";letter-spacing:.08em}
+.profile-link{display:inline-block;margin:0 0 14px;padding:9px 0;border-bottom:1px solid var(--orange);color:var(--orange);font:10px "DM Mono";letter-spacing:.1em;text-decoration:none;text-transform:uppercase}
+.profile-link:hover{color:var(--ink);border-color:var(--ink)}
 @media(max-width:700px){.public-posts-grid{grid-template-columns:1fr}}
 
 /* THE WALL — controles editoriales sin casillas ni recuadros */
@@ -646,7 +648,7 @@ async function loadPublicPosts(){
     const now=new Date().toISOString();
     const [publicResult,scheduledResult]=await Promise.all([
       supabaseClient.from('wall_posts')
-        .select('id,title,content,category,media_url,created_at')
+        .select('id,creator_id,title,content,category,media_url,created_at')
         .eq('visibility','PUBLIC')
         .order('created_at',{ascending:false}),
       supabaseClient.from('wall_posts')
@@ -686,9 +688,10 @@ async function loadPublicPosts(){
     for(const post of posts){
       const card=document.createElement('article');card.className='public-post-card';card.id='post-'+post.id;
       const category=document.createElement('div');category.className='post-category';category.textContent=post.category||'CREATION';
+      const profileLink=document.createElement('a');profileLink.className='profile-link';profileLink.href='profile.html?id='+encodeURIComponent(post.creator_id);profileLink.textContent='VER PERFIL ↗';
       const title=document.createElement('h3');title.textContent=post.title||'Untitled';
       const content=document.createElement('p');content.textContent=post.content||'';
-      card.append(category,title,content);
+      card.append(category,profileLink,title,content);
       const galleryItems=mediaByPost[post.id]||[];
       if(galleryItems.length)addMediaGallery(card,galleryItems,post.title);
       else if(post.media_url && /^https?:\/\//i.test(post.media_url)){
