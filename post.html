@@ -18,7 +18,7 @@ h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margi
 .creator-link{display:inline-block;margin:0 0 30px;padding:10px 0;border-bottom:1px solid var(--orange);color:var(--orange);font:10px "DM Mono";letter-spacing:.1em;text-decoration:none}
 .gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:28px 0}
 .gallery img,.gallery video{width:100%;max-height:620px;object-fit:contain;background:#e6e2da}
-.status{font-size:13px;color:var(--muted);line-height:1.6}
+.commerce{border:1px solid var(--line);padding:22px;margin:26px 0;max-width:800px}.commerce[hidden]{display:none}.commerce h2{font:700 22px "Space Grotesk";margin:0 0 16px}.commerce-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.commerce-item{border-top:1px solid var(--line);padding-top:10px}.commerce-item span{display:block;font:10px "DM Mono";letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:5px}.commerce-item strong{font-size:15px}.commerce-note{font-size:12px;line-height:1.6;color:var(--muted);margin:18px 0 0}.commerce-action{display:inline-block;margin-top:14px;padding:12px 16px;background:var(--ink);color:white;font:800 10px Manrope;text-transform:uppercase;letter-spacing:.08em;opacity:.55;cursor:not-allowed}.status{font-size:13px;color:var(--muted);line-height:1.6}
 @media(max-width:700px){main{padding:12vw 6vw}.gallery{grid-template-columns:1fr}.nav{gap:12px}.nav a{font-size:9px}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -34,6 +34,12 @@ h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margi
 <div class="meta" id="meta"></div>
 <a id="creatorLink" class="creator-link" href="#" style="display:none">VER PERFIL DEL CREADOR ↗</a>
 <p class="content" id="content"></p>
+<section class="commerce" id="commerce" hidden aria-live="polite">
+<h2 id="commerceTitle">Información comercial</h2>
+<div class="commerce-grid" id="commerceGrid"></div>
+<p class="commerce-note" id="commerceNote"></p>
+<span class="commerce-action" id="commerceAction" aria-disabled="true">Próximamente</span>
+</section>
 <div class="gallery" id="gallery"></div>
 <p class="status" id="status" aria-live="polite"></p>
 </main>
@@ -42,17 +48,41 @@ const SUPABASE_URL='https://qefvmxppuqmximwlinla.supabase.co';
 const SUPABASE_KEY='sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const params=new URLSearchParams(location.search),id=params.get('id');
-const titleEl=document.getElementById('title'),metaEl=document.getElementById('meta'),contentEl=document.getElementById('content'),galleryEl=document.getElementById('gallery'),statusEl=document.getElementById('status'),creatorLink=document.getElementById('creatorLink');
+const titleEl=document.getElementById('title'),metaEl=document.getElementById('meta'),contentEl=document.getElementById('content'),galleryEl=document.getElementById('gallery'),statusEl=document.getElementById('status'),creatorLink=document.getElementById('creatorLink'),commerceEl=document.getElementById('commerce'),commerceGrid=document.getElementById('commerceGrid'),commerceNote=document.getElementById('commerceNote'),commerceAction=document.getElementById('commerceAction');
+function addCommerceItem(label,value){if(value===null||value===undefined||value==='')return;const item=document.createElement('div');item.className='commerce-item';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value;item.append(name,val);commerceGrid.append(item);}
+function money(value,currency){if(value===null||value===undefined)return '';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:currency||'EUR'}).format(Number(value));}catch(e){return Number(value).toFixed(2)+' '+(currency||'EUR');}}
+function showCommerce(post){
+ const type=post.publication_type||'SHOWCASE';if(type==='SHOWCASE')return;
+ commerceEl.hidden=false;commerceGrid.replaceChildren();
+ addCommerceItem('Formato',post.product_format==='DIGITAL'?'Obra digital':'Obra física');
+ if(type==='FIXED_PRICE'){
+  document.getElementById('commerceTitle').textContent='Información de venta';
+  addCommerceItem('Precio',money(post.price,post.currency));
+  addCommerceItem('Unidades disponibles',post.stock_quantity===null?'No especificadas':String(post.stock_quantity));
+  commerceNote.textContent='La compra estará disponible cuando conectemos el sistema seguro de pedidos y pagos.';
+  commerceAction.textContent='Compra próximamente';
+ }else if(type==='AUCTION'){
+  document.getElementById('commerceTitle').textContent='Información de subasta';
+  addCommerceItem('Precio inicial',money(post.auction_start_price,post.currency));
+  addCommerceItem('Incremento mínimo',money(post.auction_min_increment,post.currency));
+  addCommerceItem('Inicio',post.auction_starts_at?new Date(post.auction_starts_at).toLocaleString():null);
+  addCommerceItem('Fin',post.auction_ends_at?new Date(post.auction_ends_at).toLocaleString():null);
+  addCommerceItem('Máximo por ganador',post.auction_max_units_per_winner===null?'No especificado':String(post.auction_max_units_per_winner));
+  commerceNote.textContent='Las pujas y la adjudicación de unidades se habilitarán cuando terminemos el sistema de subastas y sus controles de seguridad.';
+  commerceAction.textContent='Pujas próximamente';
+ }
+}
 async function loadMedia(path){const {data,error}=await client.storage.from('wall media').download(path);if(error)throw error;return URL.createObjectURL(data);}
 async function load(){
  if(!id||!/^[0-9a-f-]{36}$/i.test(id)){titleEl.textContent='Publicación no disponible';statusEl.textContent='El enlace no es válido.';return;}
- const {data:post,error}=await client.from('wall_posts').select('id,creator_id,title,content,category,media_url,created_at,visibility,scheduled_at').eq('id',id).maybeSingle();
+ const {data:post,error}=await client.from('wall_posts').select('id,creator_id,title,content,category,media_url,created_at,visibility,scheduled_at,publication_type,product_format,price,currency,stock_quantity,auction_start_price,auction_min_increment,auction_starts_at,auction_ends_at,auction_max_units_per_winner').eq('id',id).maybeSingle();
  if(error||!post){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no existe o no está disponible públicamente.';return;}
  const visible=post.visibility==='PUBLIC'||(post.visibility==='SCHEDULED'&&post.scheduled_at&&new Date(post.scheduled_at)<=new Date());
  if(!visible){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no está disponible públicamente.';return;}
  titleEl.textContent=post.title||'Untitled';
  metaEl.textContent=[post.category||'CREATION',post.created_at?new Date(post.created_at).toLocaleDateString():''].filter(Boolean).join(' · ');
  contentEl.textContent=post.content||'';
+ showCommerce(post);
  creatorLink.href='profile.html?id='+encodeURIComponent(post.creator_id);creatorLink.style.display='inline-block';
  const {data:rows,error:mediaError}=await client.from('wall_post_media').select('media_url,media_type,display_order').eq('post_id',post.id).order('display_order',{ascending:true});
  if(!mediaError&&rows?.length){
