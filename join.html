@@ -376,9 +376,13 @@ function showRoleChooser(){
   $('#savedMessage').classList.add('hidden');
   $$('.role').forEach(b=>b.classList.remove('selected'));
 }
-$$('.role').forEach(btn=>btn.addEventListener('click',()=>{
+$('.role').forEach(btn=>btn.addEventListener('click',()=>{
   if(btn.dataset.role==='creator'){
     window.location.href='creator.html';
+    return;
+  }
+  if(btn.dataset.role==='customer'){
+    window.location.href='customer.html';
     return;
   }
   role=btn.dataset.role;
