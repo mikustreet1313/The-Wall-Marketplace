@@ -511,7 +511,7 @@ function showLogin(){
   $('#loginForm').classList.remove('hidden');
   $('#savedMessage').classList.add('hidden');
 }
-$('[data-show-login], [data-open-login]').forEach(btn=>btn.addEventListener('click',showLogin));
+$$('[data-show-login], [data-open-login]').forEach(btn=>btn.addEventListener('click',showLogin));
 $('#navLoginBtn').addEventListener('click',showLogin);
 $('#backToRegister').addEventListener('click',showRoleChooser);
 
