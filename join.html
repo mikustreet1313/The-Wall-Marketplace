@@ -376,13 +376,13 @@ function showRoleChooser(){
   $('#savedMessage').classList.add('hidden');
   $$('.role').forEach(b=>b.classList.remove('selected'));
 }
-$$('.role').forEach(btn=>btn.addEventListener('click',()=>{
+const returnToFromJoin=new URLSearchParams(window.location.search).get('returnTo');\nconst joinReturnQuery=returnToFromJoin?'?returnTo='+encodeURIComponent(returnToFromJoin):'';\nconst joinLoginLink=document.querySelector('#independentLogin a');\nif(joinLoginLink&&returnToFromJoin)joinLoginLink.href='login.html?returnTo='+encodeURIComponent(returnToFromJoin);\n$('.role').forEach(btn=>btn.addEventListener('click',()=>{
   if(btn.dataset.role==='creator'){
-    window.location.href='creator.html';
+    window.location.href='creator.html'+joinReturnQuery;
     return;
   }
   if(btn.dataset.role==='customer'){
-    window.location.href='customer.html';
+    window.location.href='customer.html'+joinReturnQuery;
     return;
   }
   role=btn.dataset.role;
