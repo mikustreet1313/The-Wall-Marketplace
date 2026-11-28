@@ -71,7 +71,7 @@ async function loadOrders(){
   const details=document.createElement('div');
   const heading=document.createElement('h2');heading.textContent=order.product_title||'Producto de THE WALL';
   const direction=document.createElement('p');direction.textContent=order.buyer_id===user.id?'TU COMPRA':'VENTA RECIBIDA';
-  const info=document.createElement('p');info.textContent='Cantidad: '+order.quantity+' · Precio por unidad: '+money(order.unit_price,order.currency)+' · Total del pedido: '+money(Number(order.unit_price)*Number(order.quantity),order.currency);
+  const info=document.createElement('p');info.textContent='Cantidad: '+order.quantity+' · Precio por unidad: '+money(order.unit_price,order.currency)+' · Subtotal de productos (sin envío ni impuestos): '+money(Number(order.unit_price)*Number(order.quantity),order.currency);
   const format=document.createElement('p');format.textContent='Formato: '+(order.product_format==='DIGITAL'?'Digital':order.product_format==='PHYSICAL'?'Físico':'No especificado')+' · Creado: '+new Date(order.created_at).toLocaleString();
   details.append(heading,direction,info,format);
   if(order.status==='PENDING_PAYMENT'&&order.expires_at){
