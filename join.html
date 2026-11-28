@@ -374,7 +374,7 @@ function showRoleChooser(){
   $('#customerForm').classList.add('hidden');
   $('#loginForm').classList.add('hidden');
   $('#savedMessage').classList.add('hidden');
-  $('.role').forEach(b=>b.classList.remove('selected'));
+  $$('.role').forEach(b=>b.classList.remove('selected'));
 }
 $$('.role').forEach(btn=>btn.addEventListener('click',()=>{
   if(btn.dataset.role==='creator'){
@@ -390,7 +390,7 @@ $$('.role').forEach(btn=>btn.addEventListener('click',()=>{
   $('#creatorForm').classList.toggle('hidden',role!=='creator');
   $('#customerForm').classList.toggle('hidden',role!=='customer');
   $('#savedMessage').classList.add('hidden');
-  $('.role').forEach(b=>b.classList.toggle('selected',b===btn));
+  $$('.role').forEach(b=>b.classList.toggle('selected',b===btn));
 }));
 $$('[data-back]').forEach(btn=>btn.addEventListener('click',showRoleChooser));
 $('#mainVisions').addEventListener('click',e=>{const b=e.target.closest('.choice');if(!b)return;mainVision=b.textContent;$$('#mainVisions .choice').forEach(x=>x.classList.toggle('selected',x===b));secondary=secondary.filter(x=>x!==mainVision);$$('#secondaryVisions .choice').forEach(x=>x.classList.toggle('selected',secondary.includes(x.textContent)))});
