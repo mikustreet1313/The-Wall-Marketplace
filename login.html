@@ -65,6 +65,9 @@ function getSafeReturnTo(){
  }catch(e){return 'index.html';}
 }
 const returnTo=getSafeReturnTo();
+const joinLink=document.querySelector('.bottom a');
+const requestedReturnTo=new URLSearchParams(window.location.search).get('returnTo');
+if(joinLink&&requestedReturnTo)joinLink.href='join.html?returnTo='+encodeURIComponent(requestedReturnTo);
 form.addEventListener('submit',async event=>{
  event.preventDefault();
  submit.disabled=true;
