@@ -398,10 +398,12 @@ function showStatus(selector,message,isError=false){
   el.style.color=isError?'#b42318':'';
 }
 function showMyWall(user){
-  const wall=$('#my-wall'), navLink=$('#myWallNav'), navLogout=$('#navLogoutBtn'), navLogin=$('#navLoginBtn'), independentLogin=$('#independentLogin');
+  const wall=$('#my-wall'), navLink=$('#myWallNav'), navLogout=$('#navLogoutBtn'), navLogin=$('#navLoginBtn'), independentLogin=$('#independentLogin'), joinSection=$('#join'), joinHeroButton=document.querySelector('.hero-actions a[href="#join"]');
   const accountRole=String(user?.user_metadata?.role||'').toUpperCase();
   if(!user||!['CREATOR','CUSTOMER'].includes(accountRole)){
     wall.classList.add('hidden');wall.style.display='none';
+    if(joinSection)joinSection.style.display='';
+    if(joinHeroButton)joinHeroButton.style.display='';
     navLink.style.display='none';navLogout.style.display='none';if(navLogin)navLogin.style.display='inline';if(independentLogin)independentLogin.style.display='flex';return;
   }
   // MY WALL now lives on its own page; the home page only shows its navigation link.
@@ -409,6 +411,8 @@ function showMyWall(user){
   wall.style.display='none';
   navLink.style.display='inline';
   navLogout.style.display='inline';
+  if(joinSection)joinSection.style.display='none';
+  if(joinHeroButton)joinHeroButton.style.display='none';
   if(navLogin)navLogin.style.display='none';
   if(independentLogin)independentLogin.style.display='none';
   const name=user.user_metadata?.display_name || user.email || 'Member';
