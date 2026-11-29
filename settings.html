@@ -95,7 +95,8 @@ $('emailForm').addEventListener('submit',async e=>{
  try{
   const email=$('newEmail').value.trim();
   if(!email)throw new Error('Escribe un correo electrónico válido.');
-  const {error}=await supabaseClient.auth.updateUser({email});
+  const redirectUrl=new URL('settings.html',window.location.href).href;
+  const {error}=await supabaseClient.auth.updateUser({email},{emailRedirectTo:redirectUrl});
   if(error)throw error;
   status('emailStatus','Solicitud enviada. Revisa tu correo actual y/o el nuevo para confirmar el cambio.');
  }catch(err){status('emailStatus',err.message||'No se pudo actualizar el correo.',true);}
