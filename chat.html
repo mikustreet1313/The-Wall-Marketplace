@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5f3ee">
-<title>Chat entre creadores — THE WALL !</title>
+<title>Chat privado — THE WALL !</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 :root{--paper:#f5f3ee;--ink:#171717;--orange:#ff5a1f;--muted:#77756f;--line:rgba(23,23,23,.2)}
@@ -42,9 +42,9 @@ h1{font:700 clamp(46px,8vw,82px)/.9 "Space Grotesk";letter-spacing:-.08em;margin
 <body>
 <header class="topbar"><a class="logo" href="index.html">THE WALL<span> !</span></a><nav class="nav"><a href="explore.html">EXPLORE</a><a href="my-wall.html">MY WALL</a><a href="orders.html">MIS PEDIDOS</a></nav></header>
 <main>
-<div class="eyebrow">THE WALL ! · CREATOR COMMUNITY</div>
-<h1>CHAT ENTRE CREADORES.</h1>
-<p class="intro">Conversaciones privadas entre creadores. Solo los dos participantes pueden consultar los mensajes.</p>
+<div class="eyebrow">THE WALL ! · PRIVATE COMMUNITY CHAT</div>
+<h1>CHAT PRIVADO.</h1>
+<p class="intro">Conversaciones privadas entre clientes y creadores, y entre creadores. Solo los dos participantes pueden consultar los mensajes.</p>
 <div class="toolbar"><button id="refreshBtn" type="button">Actualizar ↻</button></div>
 <div class="chat-layout">
 <aside class="sidebar"><h2>Conversaciones</h2><div id="conversationList" class="notice">Cargando conversaciones…</div></aside>
@@ -69,7 +69,7 @@ async function requireCreator(){
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){location.replace('login.html?returnTo='+encodeURIComponent(location.pathname+location.search));return false;}
  const {data:profile,error:profileError}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();
- if(profileError||profile?.role!=='CREATOR'){list.textContent='El chat privado está disponible únicamente para cuentas CREATOR.';return false;}
+ if(profileError||!['CREATOR','CUSTOMER'].includes(profile?.role)){list.textContent='El chat privado está disponible para cuentas registradas de THE WALL.';return false;}
  currentUser=user;return true;
 }
 async function loadConversations(){
@@ -82,7 +82,7 @@ async function loadConversations(){
   profileNames={};(profiles||[]).forEach(p=>profileNames[p.id]=p.display_name||p.username||'Creador de THE WALL');
  }
  list.replaceChildren();
- if(!conversationCache.length){list.textContent='Todavía no tienes conversaciones. Visita el perfil público de otro creador y pulsa CHAT CON CREADOR para empezar.';list.className='notice';return;}
+ if(!conversationCache.length){list.textContent='Todavía no tienes conversaciones. Visita el perfil público de un creador y pulsa ABRIR CHAT para empezar.';list.className='notice';return;}
  list.className='';
  for(const c of conversationCache){
   const other=c.participant_a===currentUser.id?c.participant_b:c.participant_a;
