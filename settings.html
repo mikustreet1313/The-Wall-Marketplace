@@ -67,6 +67,12 @@ footer{padding:25px 5vw;background:var(--ink);color:var(--paper);font:9px "DM Mo
 </form>
 </section>
 <section>
+<h2>CERRAR SESIÓN EN TODOS LOS DISPOSITIVOS</h2>
+<p class="description">Cierra las sesiones abiertas de tu cuenta en todos los dispositivos. Tendrás que volver a iniciar sesión.</p>
+<button id="globalSignOutButton" type="button">CERRAR TODAS LAS SESIONES ↗</button>
+<p class="status" id="globalSignOutStatus" role="status" aria-live="polite"></p>
+</section>
+<section>
 <h2>PERFIL</h2>
 <p class="description">Para cambiar tu nombre, biografía o foto de perfil, utiliza el editor de perfil de MY WALL.</p>
 <a href="my-wall.html" style="color:var(--orange);font:10px 'DM Mono';letter-spacing:.08em">VOLVER Y EDITAR MI PERFIL ↗</a>
@@ -114,6 +120,19 @@ $('passwordForm').addEventListener('submit',async e=>{
   status('passwordStatus','Contraseña actualizada correctamente.');
  }catch(err){status('passwordStatus',err.message||'No se pudo actualizar la contraseña.',true);}
  finally{button.disabled=false;}
+});
+document.getElementById('globalSignOutButton').addEventListener('click',async()=>{
+ if(!confirm('¿Cerrar la sesión en todos tus dispositivos? Tendrás que iniciar sesión de nuevo.'))return;
+ const button=document.getElementById('globalSignOutButton');
+ button.disabled=true;
+ status('globalSignOutStatus','Cerrando sesiones…');
+ const {error}=await supabaseClient.auth.signOut({scope:'global'});
+ if(error){
+  status('globalSignOutStatus',error.message||'No se pudieron cerrar las sesiones.',true);
+  button.disabled=false;
+  return;
+ }
+ window.location.replace('login.html');
 });
 loadAccount();
 </script>
