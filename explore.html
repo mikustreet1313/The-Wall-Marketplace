@@ -661,10 +661,16 @@ async function loadPublicPosts(){
         .order('created_at',{ascending:false})
     ]);
     if(loadVersion !== publicPostsLoadVersion)return;
-    if(publicResult.error)throw publicResult.error;
-    if(scheduledResult.error)throw scheduledResult.error;
+    let publicRows=publicResult.data||[], scheduledRows=scheduledResult.data||[];
+    if(publicResult.error){
+      console.warn('Consulta pública inicial falló; intentando consulta mínima:',publicResult.error);
+      const fallback=await supabaseClient.from('wall_posts').select('id,creator_id,title,content,category,created_at').eq('visibility','PUBLIC').order('created_at',{ascending:false});
+      if(fallback.error)throw new Error('PUBLIC: '+publicResult.error.message+' | fallback: '+fallback.error.message);
+      publicRows=fallback.data||[];
+    }
+    if(scheduledResult.error)console.warn('No se pudieron cargar publicaciones programadas:',scheduledResult.error.message);
     const uniquePosts = new Map();
-    for(const post of [...(publicResult.data||[]),...(scheduledResult.data||[])]) {
+    for(const post of [...publicRows,...scheduledRows]) {
       uniquePosts.set(post.id, post);
     }
     const posts=[...uniquePosts.values()]
