@@ -53,7 +53,9 @@ h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margi
 const SUPABASE_URL='https://qefvmxppuqmximwlinla.supabase.co';
 const SUPABASE_KEY='sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_';
 const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-const params=new URLSearchParams(location.search),id=params.get('id');\nconst purchaseControls=document.getElementById('purchaseControls'),purchaseQuantity=document.getElementById('purchaseQuantity'),createOrderBtn=document.getElementById('createOrderBtn'),orderFeedback=document.getElementById('orderFeedback');\nlet loadedPost=null;
+const params=new URLSearchParams(location.search),id=params.get('id');
+const purchaseControls=document.getElementById('purchaseControls'),purchaseQuantity=document.getElementById('purchaseQuantity'),createOrderBtn=document.getElementById('createOrderBtn'),orderFeedback=document.getElementById('orderFeedback');
+let loadedPost=null;
 const titleEl=document.getElementById('title'),metaEl=document.getElementById('meta'),contentEl=document.getElementById('content'),galleryEl=document.getElementById('gallery'),statusEl=document.getElementById('status'),creatorLink=document.getElementById('creatorLink'),commerceEl=document.getElementById('commerce'),commerceGrid=document.getElementById('commerceGrid'),commerceNote=document.getElementById('commerceNote'),commerceAction=document.getElementById('commerceAction');
 function addCommerceItem(label,value){if(value===null||value===undefined||value==='')return;const item=document.createElement('div');item.className='commerce-item';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value;item.append(name,val);commerceGrid.append(item);}
 function money(value,currency){if(value===null||value===undefined)return '';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:currency||'EUR'}).format(Number(value));}catch(e){return Number(value).toFixed(2)+' '+(currency||'EUR');}}
