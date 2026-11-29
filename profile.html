@@ -58,13 +58,13 @@ async function load(){
   const {data:{user}}=await client.auth.getUser();
   if(user&&user.id!==id){
    const {data:viewer}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();
-   if(viewer?.role==='CREATOR'){
+   if(viewer?.role==='CREATOR'||viewer?.role==='CUSTOMER'){
     actionsEl.hidden=false;
-    const chatBtn=document.createElement('button');chatBtn.type='button';chatBtn.className='chat-cta';chatBtn.textContent='CHAT CON CREADOR ↗';
+    const chatBtn=document.createElement('button');chatBtn.type='button';chatBtn.className='chat-cta';chatBtn.textContent='ABRIR CHAT CON EL CREADOR ↗';
     chatBtn.addEventListener('click',async()=>{
      chatBtn.disabled=true;chatBtn.textContent='ABRIENDO CHAT…';
      const {data:conversationId,error}=await client.rpc('create_creator_conversation',{p_other_creator_id:id});
-     if(error){alert(error.message);chatBtn.disabled=false;chatBtn.textContent='CHAT CON CREADOR ↗';return;}
+     if(error){alert(error.message);chatBtn.disabled=false;chatBtn.textContent='ABRIR CHAT CON EL CREADOR ↗';return;}
      location.href='chat.html?conversation='+encodeURIComponent(conversationId);
     });
     actionsEl.append(chatBtn);
