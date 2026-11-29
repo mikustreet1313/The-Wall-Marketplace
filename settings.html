@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f3ee">
+<title>AJUSTES — THE WALL !</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f5f3ee;--ink:#171717;--orange:#ff5a1f;--muted:#77756f;--line:rgba(23,23,23,.22)}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif}
+.topbar{height:62px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.logo{font:700 23px "Space Grotesk";letter-spacing:-1.8px;color:var(--ink);text-decoration:none}.logo span{color:var(--orange)}
+.back{font:800 10px "DM Mono";letter-spacing:.1em;text-transform:uppercase;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding:9px 0}
+main{width:min(720px,90vw);margin:0 auto;padding:65px 0 90px}
+.eyebrow{font:10px "DM Mono";letter-spacing:.12em;text-transform:uppercase;color:var(--orange)}
+h1{font:700 clamp(48px,9vw,82px)/.92 "Space Grotesk";letter-spacing:-.075em;margin:15px 0}
+.intro{font-size:13px;color:var(--muted);line-height:1.6;margin:0 0 38px}
+section{border-top:1px solid var(--ink);padding:22px 0 30px;margin-top:24px}
+h2{font:700 25px "Space Grotesk";letter-spacing:-.05em;margin:0 0 8px}
+.description{font-size:12px;color:var(--muted);line-height:1.6;margin:0 0 18px}
+.field{margin:18px 0}.field label{display:block;font:10px "DM Mono";text-transform:uppercase;letter-spacing:.1em;margin-bottom:7px}
+.field input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:13px 2px;outline:none;border-radius:0;font:14px Manrope}
+.field input:focus{border-color:var(--orange)}
+button{border:0;border-bottom:1px solid var(--orange);padding:13px 2px;background:transparent;color:var(--orange);font:800 11px Manrope;letter-spacing:.07em;text-transform:uppercase;cursor:pointer;margin-top:8px}
+button:hover{color:var(--ink);border-color:var(--ink)}button:disabled{opacity:.5;cursor:wait}
+.status{min-height:20px;font-size:12px;line-height:1.5;color:var(--muted);margin-top:14px}
+.account-data{font-size:13px;line-height:1.8}.account-data strong{font-family:"DM Mono";font-size:10px;letter-spacing:.08em}
+footer{padding:25px 5vw;background:var(--ink);color:var(--paper);font:9px "DM Mono";letter-spacing:.1em}
+@media(max-width:600px){.topbar{height:56px}.back{font-size:9px}main{padding-top:48px}}
+</style>
+</head>
+<body>
+<header class="topbar">
+<a class="logo" href="index.html">THE WALL<span> !</span></a>
+<a class="back" href="my-wall.html">← VOLVER A MY WALL</a>
+</header>
+<main>
+<div class="eyebrow">YOUR ACCOUNT / THE WALL !</div>
+<h1>AJUSTES.</h1>
+<p class="intro">Gestiona los datos de acceso de tu cuenta. Los cambios de correo pueden requerir confirmación desde tu bandeja de entrada.</p>
+<section>
+<h2>MI CUENTA</h2>
+<p class="description">Información de la cuenta con la que has iniciado sesión.</p>
+<div class="account-data"><div><strong>CORREO ACTUAL</strong><br><span id="currentEmail">Cargando…</span></div><div style="margin-top:12px"><strong>TIPO DE CUENTA</strong><br><span id="currentRole">Cargando…</span></div></div>
+<p class="status" id="accountStatus" role="status" aria-live="polite"></p>
+</section>
+<section>
+<h2>CAMBIAR CORREO ELECTRÓNICO</h2>
+<p class="description">Introduce el nuevo correo. Supabase puede enviarte un mensaje de confirmación para completar el cambio.</p>
+<form id="emailForm">
+<div class="field"><label for="newEmail">Nuevo correo electrónico</label><input id="newEmail" type="email" required autocomplete="email" placeholder="nuevo@email.com"></div>
+<button id="emailButton" type="submit">ACTUALIZAR CORREO ↗</button>
+<p class="status" id="emailStatus" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section>
+<h2>CAMBIAR CONTRASEÑA</h2>
+<p class="description">Elige una contraseña nueva de al menos 6 caracteres.</p>
+<form id="passwordForm">
+<div class="field"><label for="newPassword">Nueva contraseña</label><input id="newPassword" type="password" minlength="6" required autocomplete="new-password" placeholder="Mínimo 6 caracteres"></div>
+<div class="field"><label for="confirmPassword">Repite la nueva contraseña</label><input id="confirmPassword" type="password" minlength="6" required autocomplete="new-password" placeholder="Repite la contraseña"></div>
+<button id="passwordButton" type="submit">ACTUALIZAR CONTRASEÑA ↗</button>
+<p class="status" id="passwordStatus" role="status" aria-live="polite"></p>
+</form>
+</section>
+<section>
+<h2>PERFIL</h2>
+<p class="description">Para cambiar tu nombre, biografía o foto de perfil, utiliza el editor de perfil de MY WALL.</p>
+<a href="my-wall.html" style="color:var(--orange);font:10px 'DM Mono';letter-spacing:.08em">VOLVER Y EDITAR MI PERFIL ↗</a>
+</section>
+</main>
+<footer>THE WALL ! · INDEPENDENT MINDS. SHARED WALLS. © 2026</footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL='https://qefvmxppuqmximwlinla.supabase.co';
+const SUPABASE_KEY='sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_';
+const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+function status(id,message,error=false){const el=$(id);el.textContent=message;el.style.color=error?'#b42318':'';}
+async function loadAccount(){
+ const {data:{session},error}=await supabaseClient.auth.getSession();
+ if(error||!session){window.location.replace('login.html?returnTo='+encodeURIComponent('settings.html'));return;}
+ const user=session.user;
+ $('currentEmail').textContent=user.email||'No disponible';
+ const role=String(user.user_metadata?.role||'').toUpperCase();
+ $('currentRole').textContent=role==='CREATOR'?'CREATOR':role==='CUSTOMER'?'CUSTOMER':'No identificado';
+ $('newEmail').value=user.email||'';
+ status('accountStatus','Sesión activa.');
+}
+$('emailForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('emailButton');button.disabled=true;status('emailStatus','Solicitando el cambio…');
+ try{
+  const email=$('newEmail').value.trim();
+  if(!email)throw new Error('Escribe un correo electrónico válido.');
+  const {error}=await supabaseClient.auth.updateUser({email});
+  if(error)throw error;
+  status('emailStatus','Solicitud enviada. Revisa tu correo actual y/o el nuevo para confirmar el cambio.');
+ }catch(err){status('emailStatus',err.message||'No se pudo actualizar el correo.',true);}
+ finally{button.disabled=false;}
+});
+$('passwordForm').addEventListener('submit',async e=>{
+ e.preventDefault();const button=$('passwordButton');button.disabled=true;status('passwordStatus','Actualizando contraseña…');
+ try{
+  const password=$('newPassword').value,confirm=$('confirmPassword').value;
+  if(password.length<6)throw new Error('La contraseña debe tener al menos 6 caracteres.');
+  if(password!==confirm)throw new Error('Las contraseñas no coinciden.');
+  const {error}=await supabaseClient.auth.updateUser({password});
+  if(error)throw error;
+  $('passwordForm').reset();
+  status('passwordStatus','Contraseña actualizada correctamente.');
+ }catch(err){status('passwordStatus',err.message||'No se pudo actualizar la contraseña.',true);}
+ finally{button.disabled=false;}
+});
+loadAccount();
+</script>
+</body>
+</html>
