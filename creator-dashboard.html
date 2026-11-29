@@ -79,9 +79,14 @@ function toggleCommerceFields(type,root){const box=root.querySelector('.commerce
 let currentUser=null;
 function escapeHtml(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 async function loadPosts(){
- const {data:posts,error}=await db.from('wall_posts').select('id,title,content,category,visibility,created_at,publication_type,product_format,price,currency,stock_quantity,auction_start_price,auction_min_increment,auction_starts_at,auction_ends_at,auction_max_units_per_winner').eq('creator_id',currentUser.id).order('created_at',{ascending:false});
- if(error){el('postList').textContent='No se pudieron cargar tus publicaciones. '+error.message;el('postCount').textContent='—';el('publicCount').textContent='—';return;}
- const rows=posts||[];el('postCount').textContent=rows.length;el('publicCount').textContent=rows.filter(p=>p.visibility==='PUBLIC').length;
+ const core=await db.from('wall_posts').select('id,title,content,category,visibility,created_at,media_url').eq('creator_id',currentUser.id).order('created_at',{ascending:false});
+ if(core.error){el('postList').textContent='No se pudieron cargar tus publicaciones. '+core.error.message;el('postCount').textContent='—';el('publicCount').textContent='—';return;}
+ let rows=core.data||[];
+ if(rows.length){
+  const commerce=await db.from('wall_posts').select('id,publication_type,product_format,price,currency,stock_quantity,auction_start_price,auction_min_increment,auction_starts_at,auction_ends_at,auction_max_units_per_winner').eq('creator_id',currentUser.id);
+  if(!commerce.error){const map=new Map(commerce.data.map(p=>[p.id,p]));rows=rows.map(p=>({...p,...(map.get(p.id)||{})}));}
+ }
+ el('postCount').textContent=rows.length;el('publicCount').textContent=rows.filter(p=>p.visibility==='PUBLIC').length;
  if(!rows.length){el('postList').innerHTML='<p class="empty">Todavía no has publicado ninguna creación. Cuando publiques tu primera obra, aparecerá aquí.</p>';return;}
  const ids=rows.map(p=>p.id);
  const {data:media,error:mediaError}=await db.from('wall_post_media').select('post_id,media_url,media_type,display_order').in('post_id',ids).order('display_order',{ascending:true});
