@@ -655,7 +655,7 @@ async function loadPublicPosts(){
         .eq('visibility','PUBLIC')
         .order('created_at',{ascending:false}),
       supabaseClient.from('wall_posts')
-        .select('id,title,content,category,media_url,created_at,scheduled_at')
+        .select('id,creator_id,title,content,category,media_url,created_at,scheduled_at')
         .eq('visibility','SCHEDULED')
         .lte('scheduled_at',now)
         .order('created_at',{ascending:false})
@@ -675,7 +675,7 @@ async function loadPublicPosts(){
       .select('post_id,media_url,media_type,display_order')
       .in('post_id',postIds).order('display_order',{ascending:true});
     if(loadVersion !== publicPostsLoadVersion)return;
-    if(mediaResult.error)throw mediaResult.error;
+    if(mediaResult.error)console.warn('Galería no disponible; se mostrarán las publicaciones sin galería:',mediaResult.error.message);
     const mediaByPost={};
     for(const media of (mediaResult.data||[])){
       if(!mediaByPost[media.post_id])mediaByPost[media.post_id]=[];
