@@ -685,7 +685,7 @@ async function loadPublicPosts(){
     const {data:{user:viewer}}=await supabaseClient.auth.getUser();
     const {data:countRows,error:countError}=await supabaseClient.rpc('get_public_post_interaction_counts',{post_ids:postIds});
     if(loadVersion !== publicPostsLoadVersion)return;
-    if(countError)throw new Error('No se pudieron consultar las interacciones. Comprueba la función de estadísticas en Supabase: '+countError.message);
+    if(countError)console.warn('Interacciones no disponibles; se mostrarán las publicaciones igualmente:',countError.message);
     const countsByPost={};
     for(const row of (countRows||[]))countsByPost[row.post_id]=row;
     for(const post of posts){
