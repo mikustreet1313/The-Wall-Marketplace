@@ -835,10 +835,8 @@ $('#openFavoritesBtn').addEventListener('click',async()=>{
   if(panel.style.display==='block')await loadMyFavorites();
 });
 
-$('#openCreationsBtn').addEventListener('click',async()=>{
-  const panel=$('#creationsPanel');
-  panel.style.display=panel.style.display==='none'?'block':'none';
-  if(panel.style.display==='block') await loadMyCreations();
+$('#openCreationsBtn').addEventListener('click',()=>{
+  location.href='creator-dashboard.html#myCreations';
 });
 $('#postVisibility').addEventListener('change',()=>{
   const scheduled=$('#postVisibility').value==='SCHEDULED';
