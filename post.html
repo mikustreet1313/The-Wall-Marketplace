@@ -84,8 +84,12 @@ function showCommerce(post){
 async function loadMedia(path){const {data,error}=await client.storage.from('wall media').download(path);if(error)throw error;return URL.createObjectURL(data);}
 async function load(){
  if(!id||!/^[0-9a-f-]{36}$/i.test(id)){titleEl.textContent='Publicación no disponible';statusEl.textContent='El enlace no es válido.';return;}
- const {data:post,error}=await client.from('wall_posts').select('id,creator_id,title,content,category,media_url,created_at,visibility,scheduled_at,publication_type,product_format,price,currency,stock_quantity,auction_start_price,auction_min_increment,auction_starts_at,auction_ends_at,auction_max_units_per_winner').eq('id',id).maybeSingle();
- if(error||!post){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no existe o no está disponible públicamente.';return;}
+ const coreResult=await client.from('wall_posts').select('id,creator_id,title,content,category,media_url,created_at,visibility,scheduled_at').eq('id',id).maybeSingle();
+ if(coreResult.error||!coreResult.data){titleEl.textContent='Publicación no disponible';statusEl.textContent='No se pudo cargar la publicación: '+(coreResult.error?.message||'No se encontró la obra.');return;}
+ let post=coreResult.data;
+ // Los datos comerciales son opcionales; no deben impedir abrir una obra.
+ const commerceResult=await client.from('wall_posts').select('publication_type,product_format,price,currency,stock_quantity,auction_start_price,auction_min_increment,auction_starts_at,auction_ends_at,auction_max_units_per_winner').eq('id',id).maybeSingle();
+ if(!commerceResult.error&&commerceResult.data)post={...post,...commerceResult.data};
  const visible=post.visibility==='PUBLIC'||(post.visibility==='SCHEDULED'&&post.scheduled_at&&new Date(post.scheduled_at)<=new Date());
  if(!visible){titleEl.textContent='Publicación no disponible';statusEl.textContent='Esta publicación no está disponible públicamente.';return;}
  loadedPost=post;
