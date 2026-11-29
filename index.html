@@ -649,11 +649,11 @@ async function loadPublicPosts(){
     const now=new Date().toISOString();
     const [publicResult,scheduledResult]=await Promise.all([
       supabaseClient.from('wall_posts')
-        .select('id,title,content,category,media_url,created_at')
+        .select('id,creator_id,title,content,category,media_url,created_at')
         .eq('visibility','PUBLIC')
         .order('created_at',{ascending:false}),
       supabaseClient.from('wall_posts')
-        .select('id,title,content,category,media_url,created_at,scheduled_at')
+        .select('id,creator_id,title,content,category,media_url,created_at,scheduled_at')
         .eq('visibility','SCHEDULED')
         .lte('scheduled_at',now)
         .order('created_at',{ascending:false})
@@ -726,6 +726,17 @@ async function loadPublicPosts(){
       actions.append(likeButton,saveButton);
       if(!viewer){const hint=document.createElement('span');hint.className='interaction-count';hint.textContent='Inicia sesión para ver y registrar interacciones';actions.append(hint);}
       card.append(actions);
+      const navigation=document.createElement('div');
+      navigation.className='public-post-navigation';
+      navigation.style.cssText='display:flex;gap:18px;flex-wrap:wrap;margin-top:16px';
+      const postLink=document.createElement('a');
+      postLink.href='post.html?id='+encodeURIComponent(post.id);
+      postLink.textContent='VER PUBLICACIÓN ↗';
+      const creatorLink=document.createElement('a');
+      creatorLink.href='profile.html?id='+encodeURIComponent(post.creator_id);
+      creatorLink.textContent='VER PERFIL DEL CREADOR ↗';
+      navigation.append(postLink,creatorLink);
+      card.append(navigation);
       list.append(card);
     }
     status.textContent=`${posts.length} ${posts.length===1?'CREATION':'CREATIONS'} ON THE WALL`;
