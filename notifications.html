@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f5f3ee"><title>Notificaciones — THE WALL !</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--paper:#f5f3ee;--ink:#171717;--orange:#ff5a1f;--muted:#77756f;--line:rgba(23,23,23,.22)}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Manrope,Arial,sans-serif}.topbar{height:62px;padding:0 5vw;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:rgba(245,243,238,.96);z-index:5}.logo{font:700 23px "Space Grotesk";letter-spacing:-1.8px;color:inherit;text-decoration:none}.logo span{color:var(--orange)}.nav{display:flex;gap:18px}.nav a{font-size:10px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:inherit;text-decoration:none}main{max-width:900px;margin:auto;padding:6vw 5vw}.eyebrow{font:10px "DM Mono";letter-spacing:.12em;color:var(--orange)}h1{font:700 clamp(46px,8vw,82px)/.9 "Space Grotesk";letter-spacing:-.08em;margin:15px 0}.intro{font-size:13px;color:var(--muted);line-height:1.6}.actions{display:flex;justify-content:flex-end;gap:10px;margin:25px 0}.actions button{padding:10px 14px;background:transparent;border:1px solid var(--ink);font:800 10px Manrope;text-transform:uppercase;letter-spacing:.08em;cursor:pointer}.actions button:hover{border-color:var(--orange);color:var(--orange)}#list{display:grid;gap:10px}.notification{border:1px solid var(--line);padding:18px 20px;display:flex;gap:16px;align-items:flex-start;text-decoration:none;color:inherit}.notification.unread{border-left:4px solid var(--orange);background:#ebe8e0}.notification .dot{flex:0 0 9px;width:9px;height:9px;border-radius:50%;background:var(--orange);margin-top:5px}.notification.read .dot{background:transparent;border:1px solid var(--line)}.notification h2{font:700 17px "Space Grotesk";margin:0 0 8px}.notification p{font-size:13px;line-height:1.55;margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.notification time{display:block;font:10px "DM Mono";color:var(--muted);margin-top:10px}.notice{padding:25px;color:var(--muted);font-size:13px}@media(max-width:600px){main{padding:10vw 5vw}.nav{gap:10px}.nav a{font-size:9px}}
+</style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
+<header class="topbar"><a class="logo" href="index.html">THE WALL<span> !</span></a><nav class="nav"><a href="explore.html">EXPLORE</a><a href="my-wall.html">MY WALL</a><a href="chat.html">CHAT</a></nav></header>
+<main><div class="eyebrow">THE WALL ! · PERSONAL INBOX</div><h1>NOTIFICACIONES.</h1><p class="intro">Tus avisos privados. Solo tú puedes verlos.</p><div class="actions"><button id="refresh">Actualizar ↻</button><button id="markAll">Marcar todas como leídas</button></div><div id="list" class="notice">Cargando notificaciones…</div></main>
+<script>
+const client=window.supabase.createClient('https://qefvmxppuqmximwlinla.supabase.co','sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_');
+const list=document.getElementById('list');
+function dateLabel(s){return new Date(s).toLocaleString();}
+async function load(){
+ const {data:{user},error:authError}=await client.auth.getUser();
+ if(authError||!user){location.replace('login.html?returnTo='+encodeURIComponent(location.pathname+location.search));return;}
+ const {data,error}=await client.from('wall_notifications').select('id,notification_type,title,body,link,created_at,read_at').order('created_at',{ascending:false}).limit(100);
+ if(error){list.textContent='No se pudieron cargar las notificaciones: '+error.message;return;}
+ list.replaceChildren();list.className='';
+ if(!data?.length){list.textContent='Todavía no tienes notificaciones.';list.className='notice';return;}
+ for(const n of data){
+  const a=document.createElement('a');a.className='notification '+(n.read_at?'read':'unread');a.href=n.link||'notifications.html';
+  const dot=document.createElement('span');dot.className='dot';
+  const content=document.createElement('div');const h=document.createElement('h2');h.textContent=n.title||'Notificación';
+  const p=document.createElement('p');p.textContent=n.body||'';
+  const time=document.createElement('time');time.textContent=dateLabel(n.created_at);
+  content.append(h,p,time);a.append(dot,content);
+  a.addEventListener('click',async e=>{if(!n.read_at){e.preventDefault();await client.rpc('mark_wall_notification_read',{p_notification_id:n.id});location.href=n.link||'notifications.html';}});
+  list.append(a);
+ }
+}
+document.getElementById('refresh').addEventListener('click',load);
+document.getElementById('markAll').addEventListener('click',async()=>{const {error}=await client.rpc('mark_all_wall_notifications_read');if(error){alert('No se pudieron marcar: '+error.message);return;}await load();});
+load();
+</script></body></html>
