@@ -753,6 +753,10 @@ async function loadMyCreations(){
     const meta=document.createElement('p');meta.textContent=`${post.category} · ${post.visibility}${post.scheduled_at?' · '+new Date(post.scheduled_at).toLocaleString():''}`;
     const body=document.createElement('p');body.textContent=post.content;
     item.append(heading,meta,body);
+    const postActions=document.createElement('div');postActions.style.cssText='display:flex;gap:14px;flex-wrap:wrap;margin:12px 0';
+    const viewPost=document.createElement('a');viewPost.href='post.html?id='+encodeURIComponent(post.id);viewPost.textContent='VER PUBLICACIÓN ↗';viewPost.style.cssText='color:var(--orange);font:10px "DM Mono";letter-spacing:.08em';
+    const editPost=document.createElement('a');editPost.href='creator-dashboard.html#myCreations';editPost.textContent='EDITAR / GESTIONAR ↗';editPost.style.cssText='color:var(--orange);font:10px "DM Mono";letter-spacing:.08em';
+    postActions.append(viewPost,editPost);item.append(postActions);
     const {data:mediaRows,error:mediaError}=await supabaseClient.from('wall_post_media')
       .select('media_url,media_type,display_order').eq('post_id',post.id).order('display_order',{ascending:true});
     const galleryItems=[];
