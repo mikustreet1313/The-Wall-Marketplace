@@ -1,7 +1,6 @@
 -- THE WALL ! — chat privado entre creadores
 -- Migración aditiva: crea conversaciones y mensajes privados.
--- Solo cuentas con profiles.role = 'CREATOR' pueden iniciar conversaciones
--- o enviar mensajes. Los participantes solo pueden leer sus propias conversaciones.
+-- Cuentas CREATOR y CUSTOMER pueden contactar con creadores. Los participantes solo pueden leer sus conversaciones.
 -- Ejecutar en Supabase SQL Editor después de revisar.
 
 BEGIN;
@@ -77,7 +76,7 @@ WITH CHECK (
     SELECT 1
     FROM public.profiles p
     WHERE p.id = (SELECT auth.uid())
-      AND p.role = 'CREATOR'
+      AND p.role IN ('CREATOR','CUSTOMER')
   )
   AND EXISTS (
     SELECT 1
@@ -125,11 +124,11 @@ BEGIN
   FROM public.profiles p
   WHERE p.id = p_other_creator_id;
 
-  IF v_my_role IS DISTINCT FROM 'CREATOR' THEN
-    RAISE EXCEPTION 'Solo las cuentas de creador pueden iniciar conversaciones.';
+  IF v_my_role NOT IN ('CREATOR','CUSTOMER') THEN
+    RAISE EXCEPTION 'Debes tener una cuenta de THE WALL para iniciar conversaciones.';
   END IF;
   IF v_other_role IS DISTINCT FROM 'CREATOR' THEN
-    RAISE EXCEPTION 'Solo puedes conversar con otros creadores.';
+    RAISE EXCEPTION 'Solo puedes contactar con cuentas de creador.';
   END IF;
 
   IF v_me < p_other_creator_id THEN
@@ -180,9 +179,9 @@ FOR EACH ROW
 EXECUTE FUNCTION public.touch_creator_conversation();
 
 COMMENT ON TABLE public.creator_conversations IS
-  'Conversaciones privadas uno a uno entre cuentas CREATOR de THE WALL.';
+  'Conversaciones privadas uno a uno entre cuentas de THE WALL y creadores.';
 COMMENT ON TABLE public.creator_messages IS
-  'Mensajes privados. RLS limita la lectura a los dos creadores participantes.';
+  'Mensajes privados. RLS limita la lectura a los dos participantes.';
 
 COMMIT;
 
