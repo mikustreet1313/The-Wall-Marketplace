@@ -839,6 +839,9 @@ $('#openFavoritesBtn').addEventListener('click',async()=>{
 $('#openCreationsBtn').addEventListener('click',()=>{
   location.href='creator-dashboard.html#myCreations';
 });
+$('#openSettingsBtn').addEventListener('click',()=>{
+  location.href='settings.html';
+});
 $('#postVisibility').addEventListener('change',()=>{
   const scheduled=$('#postVisibility').value==='SCHEDULED';
   $('#scheduleField').classList.toggle('hidden',!scheduled);
