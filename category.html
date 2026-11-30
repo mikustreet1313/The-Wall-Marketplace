@@ -80,10 +80,10 @@ async function render(){
     for(const file of files){
      const url=await signedMedia(file.media_url);if(!url)continue;
      const el=make(file.media_type==='video'?'video':'img');
-     el.src=url;if(file.media_type==='video'){el.controls=true;el.preload='metadata'}else{el.alt=post.title||'Obra de THE WALL';el.loading='lazy'}
+     el.src=url;if(file.media_type==='video'){el.controls=true;el.preload='metadata'}else{el.alt=post.title||'Obra de THE WALL';el.loading='lazy';el.decoding='async'}
      media.append(el);
     }
-   }else if(post.media_url){const url=await signedMedia(post.media_url);if(url){const img=make('img');img.src=url;img.alt=post.title||'Obra de THE WALL';img.loading='lazy';media.append(img)}}
+   }else if(post.media_url){const url=await signedMedia(post.media_url);if(url){const img=make('img');img.src=url;img.alt=post.title||'Obra de THE WALL';img.loading='lazy';img.decoding='async';media.append(img)}}
    if(media.children.length)card.append(media);
    card.append(make('div','meta',post.category||'CREATION'),make('h2','',post.title||'Untitled'),make('p','',post.content||''));
    posts.append(card);
