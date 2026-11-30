@@ -23,6 +23,9 @@ h1{font:700 clamp(42px,8vw,88px)/.95 "Space Grotesk";letter-spacing:-.08em;margi
 
 /* Preferencias de movimiento del sistema */
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Foco visible para navegación con teclado */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
