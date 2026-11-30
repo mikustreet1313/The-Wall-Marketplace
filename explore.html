@@ -707,7 +707,7 @@ async function loadPublicPosts(){
       const galleryItems=mediaByPost[post.id]||[];
       if(galleryItems.length)addMediaGallery(card,galleryItems,post.title);
       else if(post.media_url && /^https?:\/\//i.test(post.media_url)){
-        const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Creation';img.loading='lazy';card.append(img);
+        const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Creation';img.loading='lazy';img.addEventListener('error',()=>{const note=document.createElement('p');note.className='media-help';note.textContent='No se pudo cargar esta imagen.';img.replaceWith(note);},{once:true});card.append(img);
       }
       const postCounts=countsByPost[post.id]||{};
       const likeCount=Number(postCounts.likes_count||0);
