@@ -625,6 +625,7 @@ function addMediaGallery(container,mediaItems,title){
     else{
       element.alt=(title||'Creation')+(mediaItems.length>1?` — image ${index+1}`:'');
       element.loading='lazy';
+      element.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='media-help';fallback.textContent='No se pudo cargar esta imagen.';element.replaceWith(fallback);},{once:true});
       if(index===0)element.classList.add('media-main');
       element.addEventListener('click',()=>{
         const dialog=$('#mediaLightbox');
