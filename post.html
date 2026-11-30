@@ -101,8 +101,8 @@ async function load(){
  creatorLink.href='profile.html?id='+encodeURIComponent(post.creator_id);creatorLink.style.display='inline-block';
  const {data:rows,error:mediaError}=await client.from('wall_post_media').select('media_url,media_type,display_order').eq('post_id',post.id).order('display_order',{ascending:true});
  if(!mediaError&&rows?.length){
-  for(const row of rows){try{const url=await loadMedia(row.media_url);const el=document.createElement(row.media_type==='video'?'video':'img');el.src=url;if(el.tagName==='VIDEO'){el.controls=true;el.preload='metadata';}else el.alt=post.title||'Imagen de la publicación';galleryEl.append(el);}catch(e){console.warn('No se pudo cargar un archivo multimedia',e);}}
- }else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Imagen';galleryEl.append(img);}
+  for(const row of rows){try{const url=await loadMedia(row.media_url);const el=document.createElement(row.media_type==='video'?'video':'img');el.src=url;if(el.tagName==='VIDEO'){el.controls=true;el.preload='metadata';el.addEventListener('error',()=>{const note=document.createElement('p');note.className='status';note.textContent='No se pudo reproducir este vídeo.';el.replaceWith(note);},{once:true});}else{el.alt=post.title||'Imagen de la publicación';el.addEventListener('error',()=>{const note=document.createElement('p');note.className='status';note.textContent='No se pudo cargar esta imagen.';el.replaceWith(note);},{once:true});}galleryEl.append(el);}catch(e){console.warn('No se pudo cargar un archivo multimedia',e);}}
+ }else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Imagen';img.addEventListener('error',()=>{const note=document.createElement('p');note.className='status';note.textContent='No se pudo cargar esta imagen.';img.replaceWith(note);},{once:true});galleryEl.append(img);}
  statusEl.textContent='';
  const {data:{user}}=await client.auth.getUser();
  if(user&&user.id===post.creator_id){
