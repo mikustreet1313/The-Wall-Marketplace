@@ -36,6 +36,9 @@ h1{font:700 clamp(46px,8vw,82px)/.9 "Space Grotesk";letter-spacing:-.08em;margin
 .toolbar{display:flex;justify-content:flex-end;margin-top:12px}.toolbar button{padding:10px 14px;background:transparent;color:var(--ink);border:1px solid var(--ink)}
 .notice{padding:18px;color:var(--muted);font-size:12px;line-height:1.7}
 @media(max-width:720px){main{padding:10vw 5vw}.chat-layout{grid-template-columns:1fr}.sidebar{border-right:0;border-bottom:1px solid var(--line)}.thread{min-height:480px}.nav{gap:10px}.nav a{font-size:9px}}
+
+/* Accesibilidad: foco visible al navegar con teclado */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange,#ff5a1f);outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
