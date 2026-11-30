@@ -12,6 +12,13 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 <script>
 const client=window.supabase.createClient('https://qefvmxppuqmximwlinla.supabase.co','sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_');
 const list=document.getElementById('list');
+function safeNotificationLink(value){
+ try{
+  const target=new URL(value||'notifications.html',location.href);
+  if(target.origin!==location.origin||!target.pathname.startsWith('/The-Wall-Marketplace/'))return 'notifications.html';
+  return target.pathname+target.search+target.hash;
+ }catch(e){return 'notifications.html';}
+}
 function dateLabel(s){return new Date(s).toLocaleString();}
 async function load(){
  const {data:{user},error:authError}=await client.auth.getUser();
@@ -21,13 +28,13 @@ async function load(){
  list.replaceChildren();list.className='';
  if(!data?.length){list.textContent='Todavía no tienes notificaciones.';list.className='notice';return;}
  for(const n of data){
-  const a=document.createElement('a');a.className='notification '+(n.read_at?'read':'unread');a.href=n.link||'notifications.html';
+  const a=document.createElement('a');a.className='notification '+(n.read_at?'read':'unread');const targetLink=safeNotificationLink(n.link);a.href=targetLink;
   const dot=document.createElement('span');dot.className='dot';
   const content=document.createElement('div');const h=document.createElement('h2');h.textContent=n.title||'Notificación';
   const p=document.createElement('p');p.textContent=n.body||'';
   const time=document.createElement('time');time.textContent=dateLabel(n.created_at);
   content.append(h,p,time);a.append(dot,content);
-  a.addEventListener('click',async e=>{if(!n.read_at){e.preventDefault();await client.rpc('mark_wall_notification_read',{p_notification_id:n.id});location.href=n.link||'notifications.html';}});
+  a.addEventListener('click',async e=>{if(!n.read_at){e.preventDefault();await client.rpc('mark_wall_notification_read',{p_notification_id:n.id});location.href=targetLink;}});
   list.append(a);
  }
 }
