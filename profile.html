@@ -87,8 +87,8 @@ async function load(){
   const openPost=document.createElement('a');openPost.className='open-publication';openPost.href='post.html?id='+encodeURIComponent(post.id);openPost.textContent='VER PUBLICACIÓN COMPLETA ↗';
   card.append(cat,title,body,openPost);
   const {data:mediaRows}=await client.from('wall_post_media').select('media_url,media_type,display_order').eq('post_id',post.id).order('display_order',{ascending:true});
-  if(mediaRows?.length){for(const media of mediaRows){try{const url=await mediaUrl(media.media_url);const el=document.createElement(media.media_type==='video'?'video':'img');el.src=url;if(el.tagName==='VIDEO')el.controls=true;else el.alt=post.title||'Obra';card.append(el);}catch(e){}}}
-  else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Obra';card.append(img);}
+  if(mediaRows?.length){for(const media of mediaRows){try{const url=await mediaUrl(media.media_url);const el=document.createElement(media.media_type==='video'?'video':'img');el.src=url;if(el.tagName==='VIDEO'){el.controls=true;el.addEventListener('error',()=>{const note=document.createElement('p');note.className='status';note.textContent='No se pudo reproducir este vídeo.';el.replaceWith(note);},{once:true});}else{el.alt=post.title||'Obra';el.addEventListener('error',()=>{const note=document.createElement('p');note.className='status';note.textContent='No se pudo cargar esta imagen.';el.replaceWith(note);},{once:true});}card.append(el);}catch(e){}}}
+  else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Obra';img.addEventListener('error',()=>{const note=document.createElement('p');note.className='status';note.textContent='No se pudo cargar esta imagen.';img.replaceWith(note);},{once:true});card.append(img);}
   postsEl.append(card);
  }
 }
