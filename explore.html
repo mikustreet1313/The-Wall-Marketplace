@@ -621,7 +621,7 @@ function addMediaGallery(container,mediaItems,title){
     const isVideo=media.media_type==='video';
     const element=document.createElement(isVideo?'video':'img');
     element.src=media.url;
-    if(isVideo){element.controls=true;element.preload='metadata';}
+    if(isVideo){element.controls=true;element.preload='metadata';element.addEventListener('error',()=>{const fallback=document.createElement('span');fallback.className='media-help';fallback.textContent='No se pudo reproducir este vídeo.';element.replaceWith(fallback);},{once:true});}
     else{
       element.alt=(title||'Creation')+(mediaItems.length>1?` — image ${index+1}`:'');
       element.loading='lazy';
