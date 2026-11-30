@@ -87,6 +87,7 @@
 }
 
 .categories .cat{text-decoration:none;display:inline-flex;align-items:center}\n</style>
+<style>.explore-search{margin:18px 0 24px;max-width:620px}.explore-search input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 2px;font:14px Manrope;outline:none}.explore-search input:focus{border-color:var(--orange)}#searchCount{display:block;margin-top:8px}</style>
 <style>body.explore-page .hero,body.explore-page .ticker,body.explore-page #manifesto,body.explore-page #join{display:none!important}body.explore-page #wall,body.explore-page #publications{display:block!important}.section#wall,.section#publications{padding-top:48px;padding-bottom:48px}</style>
 </head>
 <body class="explore-page">
@@ -130,7 +131,7 @@
     </div>
     <p class="section-note">Creations shared by the people of THE WALL.</p>
   </div>
-  <div id="publicPostsStatus" class="status" aria-live="polite">Loading public creations…</div>
+  <div class="explore-search"><input id="wallSearch" type="search" aria-label="Buscar creaciones" placeholder="Buscar por título, categoría o texto…"><span id="searchCount" class="status"></span></div><div id="publicPostsStatus" class="status" aria-live="polite">Loading public creations…</div>
   <div id="publicPostsList" class="public-posts-grid"></div>
 </section>
 
@@ -701,7 +702,7 @@ async function loadPublicPosts(){
       const publicationLink=document.createElement('a');publicationLink.className='publication-link';publicationLink.href='post.html?id='+encodeURIComponent(post.id);publicationLink.textContent='VER PUBLICACIÓN ↗';
       const titleLink=document.createElement('a');titleLink.className='publication-title-link';titleLink.href='post.html?id='+encodeURIComponent(post.id);const title=document.createElement('h3');title.textContent=post.title||'Untitled';titleLink.append(title);
       const content=document.createElement('p');content.textContent=post.content||'';
-      card.append(category,profileLink,publicationLink,titleLink,content);
+      card.append(category,profileLink,publicationLink,titleLink,content);card.dataset.searchText=[post.title,post.content,post.category].join(' ').toLowerCase();
       const galleryItems=mediaByPost[post.id]||[];
       if(galleryItems.length)addMediaGallery(card,galleryItems,post.title);
       else if(post.media_url && /^https?:\/\//i.test(post.media_url)){
@@ -738,7 +739,7 @@ async function loadPublicPosts(){
       card.append(actions);
       list.append(card);
     }
-    status.textContent=`${posts.length} ${posts.length===1?'CREATION':'CREATIONS'} ON THE WALL`;
+    status.textContent=`${posts.length} ${posts.length===1?'CREATION':'CREATIONS'} ON THE WALL`;applyWallSearch();
   }catch(error){
     if(loadVersion !== publicPostsLoadVersion)return;
     status.textContent='No se pudieron cargar las publicaciones: '+(error.message||'Error desconocido');
@@ -900,5 +901,7 @@ $('#creationForm').addEventListener('submit',async e=>{
   }finally{if(submit)submit.disabled=false;}
 });
 
+function applyWallSearch(){const q=(document.getElementById('wallSearch')?.value||'').trim().toLowerCase();const cards=[...document.querySelectorAll('#publicPostsList .public-post-card')];let shown=0;for(const card of cards){const match=!q||(card.dataset.searchText||card.textContent.toLowerCase()).includes(q);card.style.display=match?'':'none';if(match)shown++;}const count=document.getElementById('searchCount');if(count)count.textContent=q?`${shown} resultado(s)`:'';}
+document.getElementById('wallSearch')?.addEventListener('input',applyWallSearch);
 </script>
 </body></html>
