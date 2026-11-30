@@ -830,11 +830,7 @@ async function loadMyFavorites(){
   }
 }
 
-$('#openFavoritesBtn').addEventListener('click',async()=>{
-  const panel=$('#favoritesPanel');
-  panel.style.display=panel.style.display==='none'?'block':'none';
-  if(panel.style.display==='block')await loadMyFavorites();
-});
+$('#openFavoritesBtn').addEventListener('click',()=>{location.href='saved.html';});
 
 $('#openCreationsBtn').addEventListener('click',()=>{
   location.href='creator-dashboard.html#myCreations';
