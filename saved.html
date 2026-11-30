@@ -9,6 +9,9 @@
 
 /* Búsqueda rápida de la colección */
 .collection-tools{display:flex;align-items:center;gap:18px;flex-wrap:wrap;margin:24px 0 8px}.collection-tools input{flex:1;min-width:190px;max-width:420px;border:0;border-bottom:1px solid var(--line);border-radius:0;background:transparent;padding:12px 2px;font:13px Manrope,Arial,sans-serif;outline:none}.collection-tools input:focus{border-color:var(--orange)}.collection-tools button{border:0;border-bottom:1px solid var(--ink);background:transparent;padding:8px 2px;font:10px "DM Mono";letter-spacing:.08em;cursor:pointer}.collection-tools button:hover{color:var(--orange);border-color:var(--orange)}.collection-count{font:10px "DM Mono";letter-spacing:.08em;color:var(--muted);margin:8px 0 14px}
+
+/* Foco visible para navegación con teclado */
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 </style></head><body>
 <header class="topbar"><a class="logo" href="index.html">THE WALL<span> !</span></a><nav class="nav"><a href="index.html">HOME</a><a href="my-wall.html">MY WALL</a><a href="likes.html">MY LIKES</a><a href="explore.html">EXPLORE</a></nav></header>
 <main><div class="eyebrow">TU COLECCIÓN</div><h1>MIS GUARDADOS</h1><p>Publicaciones guardadas. Abre la publicación original o elimínala de tu colección.</p><div class="collection-tools"><input id="collectionSearch" type="search" placeholder="BUSCAR POR TÍTULO, CATEGORÍA O TEXTO…" aria-label="Buscar en la colección"><button id="clearCollectionSearch" type="button">LIMPIAR</button></div><div id="collectionCount" class="collection-count" aria-live="polite"></div><div id="status" class="status" aria-live="polite">Cargando publicaciones guardadas…</div><div id="savedList" class="saved-grid"></div></main>
