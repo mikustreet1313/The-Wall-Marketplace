@@ -700,7 +700,7 @@ async function loadPublicPosts(){
       const galleryItems=mediaByPost[post.id]||[];
       if(galleryItems.length)addMediaGallery(card,galleryItems,post.title);
       else if(post.media_url && /^https?:\/\//i.test(post.media_url)){
-        const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Creation';img.loading='lazy';card.append(img);
+        const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Creation';img.loading='lazy';img.decoding='async';card.append(img);
       }
       const postCounts=countsByPost[post.id]||{};
       const likeCount=Number(postCounts.likes_count||0);
@@ -830,7 +830,7 @@ async function loadMyFavorites(){
     const favoriteGallery=[];
     for(const media of (favoriteMedia||[])){try{favoriteGallery.push({url:await getMediaBlobUrl(media.media_url),media_type:media.media_type});}catch(mediaError){console.warn('No se pudo cargar un archivo favorito:',mediaError.message);}}
     if(favoriteGallery.length)addMediaGallery(item,favoriteGallery,post.title);
-    else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Creation';img.loading='lazy';img.style.cssText='max-width:100%;max-height:180px;display:block';item.append(img);}
+    else if(post.media_url&&/^https?:\/\//i.test(post.media_url)){const img=document.createElement('img');img.src=post.media_url;img.alt=post.title||'Creation';img.loading='lazy';img.decoding='async';img.style.cssText='max-width:100%;max-height:180px;display:block';item.append(img);}
     const remove=document.createElement('button');remove.type='button';remove.textContent='QUITAR DE FAVORITOS';
     remove.addEventListener('click',async()=>{
       remove.disabled=true;
