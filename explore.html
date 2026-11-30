@@ -901,7 +901,8 @@ $('#creationForm').addEventListener('submit',async e=>{
   }finally{if(submit)submit.disabled=false;}
 });
 
-function normalizeWallSearch(value){return (value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();}\nfunction applyWallSearch(){const q=normalizeWallSearch(document.getElementById('wallSearch')?.value||'');const cards=[...document.querySelectorAll('#publicPostsList .public-post-card')];let shown=0;for(const card of cards){const match=!q||normalizeWallSearch(card.dataset.searchText||card.textContent).includes(q);card.style.display=match?'':'none';if(match)shown++;}const count=document.getElementById('searchCount');if(count)count.textContent=q?`${shown} resultado(s)`:'';}
+function normalizeWallSearch(value){return (value||'').toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').trim();}
+function applyWallSearch(){const q=normalizeWallSearch(document.getElementById('wallSearch')?.value||'');const cards=[...document.querySelectorAll('#publicPostsList .public-post-card')];let shown=0;for(const card of cards){const match=!q||normalizeWallSearch(card.dataset.searchText||card.textContent).includes(q);card.style.display=match?'':'none';if(match)shown++;}const count=document.getElementById('searchCount');if(count)count.textContent=q?`${shown} resultado(s)`:'';}
 document.getElementById('wallSearch')?.addEventListener('input',applyWallSearch);
 </script>
 </body></html>
