@@ -30,6 +30,9 @@ button:hover{color:var(--ink);border-color:var(--ink)}button:disabled{opacity:.5
 .account-data{font-size:13px;line-height:1.8}.account-data strong{font-family:"DM Mono";font-size:10px;letter-spacing:.08em}
 footer{padding:25px 5vw;background:var(--ink);color:var(--paper);font:9px "DM Mono";letter-spacing:.1em}
 @media(max-width:600px){.topbar{height:56px}.back{font-size:9px}main{padding-top:48px}}
+
+/* Accesibilidad: foco visible al navegar con teclado */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange,#ff5a1f);outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
