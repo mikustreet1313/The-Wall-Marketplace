@@ -89,6 +89,8 @@
 .categories .cat{text-decoration:none;display:inline-flex;align-items:center}\n
 /* Preferencias de movimiento del sistema */
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange,#ff5a1f);outline-offset:3px}
 </style>
 <style>.explore-search{margin:18px 0 24px;max-width:620px}.explore-search input{width:100%;border:0;border-bottom:1px solid var(--line);background:transparent;padding:14px 2px;font:14px Manrope;outline:none}.explore-search input:focus{border-color:var(--orange)}#searchCount{display:block;margin-top:8px}</style>
 <style>body.explore-page .hero,body.explore-page .ticker,body.explore-page #manifesto,body.explore-page #join{display:none!important}body.explore-page #wall,body.explore-page #publications{display:block!important}.section#wall,.section#publications{padding-top:48px;padding-bottom:48px}</style>
