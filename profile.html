@@ -21,6 +21,9 @@ h2{font:700 clamp(30px,5vw,55px) "Space Grotesk";letter-spacing:-.06em;margin:65
 .post img,.post video{width:100%;max-height:280px;object-fit:cover;margin-top:12px}.post .open-publication{display:inline-block;margin:4px 0 12px;padding:10px 0;border-bottom:1px solid var(--orange);color:var(--orange);font:10px 'DM Mono';letter-spacing:.1em;text-decoration:none;text-transform:uppercase}.post .open-publication:hover{color:var(--ink);border-color:var(--ink)}
 .status{font-size:13px;color:var(--muted);line-height:1.6}
 @media(max-width:700px){.posts{grid-template-columns:1fr}.nav{gap:12px}.nav a{font-size:9px}main{padding:12vw 6vw}}
+
+/* Preferencias de movimiento del sistema */
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
