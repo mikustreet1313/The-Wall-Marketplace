@@ -27,6 +27,9 @@ button:hover{color:var(--ink);border-color:var(--ink)}button:disabled{opacity:.5
 .status{min-height:20px;font-size:12px;line-height:1.5;color:var(--muted);margin-top:18px}
 .bottom{font-size:11px;color:var(--muted);margin-top:30px}.bottom a{color:var(--orange);text-decoration:none}
 footer{padding:25px 5vw;background:var(--ink);color:var(--paper);font:9px "DM Mono";letter-spacing:.1em}
+
+/* Accesibilidad: foco visible al navegar con teclado */
+a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange,#ff5a1f);outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}
 </style>
 </head>
 <body>
