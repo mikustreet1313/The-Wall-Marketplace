@@ -39,6 +39,9 @@ h1{font:700 clamp(46px,8vw,82px)/.9 "Space Grotesk";letter-spacing:-.08em;margin
 
 /* Accesibilidad: foco visible al navegar con teclado */
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange,#ff5a1f);outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}
+
+/* Preferencias de movimiento del sistema */
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto!important}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
