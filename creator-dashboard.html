@@ -176,13 +176,22 @@ el('postList').addEventListener('click',async event=>{
   const id=card.dataset.postId;
   if(!confirm('¿Seguro que quieres eliminar esta creación? Esta acción no se puede deshacer.'))return;
   const btn=event.target.closest('.delete-work');btn.disabled=true;btn.textContent='Eliminando…';
-  const {data:media,error:mediaError}=await db.from('wall_post_media').select('media_url').eq('post_id',id);
-  if(mediaError){btn.disabled=false;btn.textContent='Eliminar obra';alert('No se pudieron consultar sus archivos: '+mediaError.message);return;}
-  const paths=(media||[]).map(item=>item.media_url);
-  if(paths.length){const {error:storageError}=await db.storage.from('wall media').remove(paths);if(storageError){btn.disabled=false;btn.textContent='Eliminar obra';alert('No se pudieron eliminar los archivos: '+storageError.message);return;}}
-  const {error}=await db.from('wall_posts').delete().eq('id',id).eq('creator_id',currentUser.id);
-  if(error){btn.disabled=false;btn.textContent='Eliminar obra';alert('No se pudo eliminar la creación: '+error.message);return;}
-  await loadPosts();
+  try{
+   const {data:media,error:mediaError}=await db.from('wall_post_media').select('media_url').eq('post_id',id);
+   if(mediaError)throw new Error('No se pudieron consultar sus archivos: '+mediaError.message);
+   const paths=(media||[]).map(item=>item.media_url);
+   if(paths.length){
+    const {error:storageError}=await db.storage.from('wall media').remove(paths);
+    if(storageError)throw new Error('No se pudieron eliminar los archivos: '+storageError.message);
+   }
+   const {error}=await db.from('wall_posts').delete().eq('id',id).eq('creator_id',currentUser.id);
+   if(error)throw new Error('No se pudo eliminar la creación: '+error.message);
+   await loadPosts();
+  }catch(error){
+   alert((error.message||'No se pudo completar la eliminación. Comprueba la obra antes de volver a intentarlo.'));
+  }finally{
+   btn.disabled=false;btn.textContent='Eliminar obra';
+  }
  }
 });
 el('postList').addEventListener('submit',async event=>{
@@ -228,6 +237,16 @@ el('postList').addEventListener('submit',async event=>{
   btn.disabled=false;btn.textContent='Guardar cambios';
  }
 });
-el('logoutBtn').addEventListener('click',async()=>{const {error}=await db.auth.signOut();if(!error)window.location.href='creator.html';else alert('No se pudo cerrar sesión: '+error.message);});
+el('logoutBtn').addEventListener('click',async()=>{
+ const btn=el('logoutBtn');btn.disabled=true;
+ try{
+  const {error}=await db.auth.signOut();
+  if(error)throw error;
+  window.location.href='creator.html';
+ }catch(error){
+  alert('No se pudo cerrar sesión. Comprueba tu conexión e inténtalo de nuevo.');
+  btn.disabled=false;
+ }
+});
 </script>
 </body></html>
