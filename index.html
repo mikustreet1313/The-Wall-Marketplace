@@ -825,9 +825,13 @@ async function loadMyFavorites(){
     const remove=document.createElement('button');remove.type='button';remove.textContent='QUITAR DE FAVORITOS';
     remove.addEventListener('click',async()=>{
       remove.disabled=true;
-      const {error:deleteError}=await supabaseClient.from('wall_post_interactions').delete().eq('post_id',post.id).eq('user_id',user.id).eq('interaction_type','SAVE');
-      if(deleteError){alert('No se pudo quitar de favoritos: '+deleteError.message);remove.disabled=false;return;}
-      await loadMyFavorites();await loadPublicPosts();
+      try{
+        const {error:deleteError}=await supabaseClient.from('wall_post_interactions').delete().eq('post_id',post.id).eq('user_id',user.id).eq('interaction_type','SAVE');
+        if(deleteError)throw deleteError;
+        await loadMyFavorites();await loadPublicPosts();
+      }catch(error){
+        alert('No se pudo quitar de favoritos. Comprueba tu conexión e inténtalo de nuevo.');
+      }finally{remove.disabled=false;}
     });
     item.append(remove);list.append(item);
   }
@@ -836,13 +840,19 @@ async function loadMyFavorites(){
 $('#openFavoritesBtn').addEventListener('click',async()=>{
   const panel=$('#favoritesPanel');
   panel.style.display=panel.style.display==='none'?'block':'none';
-  if(panel.style.display==='block')await loadMyFavorites();
+  if(panel.style.display==='block'){
+    try{await loadMyFavorites();}
+    catch(error){$('#favoritesList').textContent='No se pudieron cargar tus favoritos. Comprueba tu conexión e inténtalo de nuevo.';}
+  }
 });
 
 $('#openCreationsBtn').addEventListener('click',async()=>{
   const panel=$('#creationsPanel');
   panel.style.display=panel.style.display==='none'?'block':'none';
-  if(panel.style.display==='block') await loadMyCreations();
+  if(panel.style.display==='block'){
+    try{await loadMyCreations();}
+    catch(error){$('#creationsList').textContent='No se pudieron cargar tus creaciones. Comprueba tu conexión e inténtalo de nuevo.';}
+  }
 });
 $('#postVisibility').addEventListener('change',()=>{
   const scheduled=$('#postVisibility').value==='SCHEDULED';
