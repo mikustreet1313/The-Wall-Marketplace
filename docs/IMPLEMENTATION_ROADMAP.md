@@ -104,6 +104,15 @@ Funciones disponibles:
 - Descubrir disciplinas, obras y creadores.
 - Mantener las funciones comunitarias que se decidan habilitar, con sus permisos y controles correspondientes.
 
+Estado de la interfaz (rama de mejoras no comerciales):
+- [x] Las nuevas publicaciones del panel de creador se guardan como `SHOWCASE`.
+- [x] El editor no muestra controles de precio ni subasta.
+- [x] Las fichas públicas no muestran precios, controles de pedido ni pujas.
+- [x] El área de pedidos muestra que la función está desactivada.
+- [x] Se retiraron los enlaces de navegación a pedidos.
+
+**Pendiente obligatorio antes de publicar:** bloquear y verificar en Supabase/backend las RPC de creación de pedidos y pujas y cualquier ruta alternativa; las restricciones del frontend no bastan.
+
 Funciones comerciales desactivadas durante esta fase:
 - No se podrán comprar ni vender obras.
 - No se podrán crear pedidos ni reservas de compra.
