@@ -72,11 +72,17 @@ function safeText(value,fallback){return value||fallback;}
 function nameFor(id){return profileNames[id]||'Creador de THE WALL';}
 function timeLabel(value){return new Date(value).toLocaleString();}
 async function requireCreator(){
+ try{
  const {data:{user},error}=await client.auth.getUser();
  if(error||!user){location.replace('login.html?returnTo='+encodeURIComponent(location.pathname+location.search));return false;}
  const {data:profile,error:profileError}=await client.from('profiles').select('role').eq('id',user.id).maybeSingle();
  if(profileError||!['CREATOR','CUSTOMER'].includes(profile?.role)){list.textContent='El chat privado está disponible para cuentas registradas de THE WALL.';return false;}
  currentUser=user;return true;
+ }catch(error){
+  list.textContent='No se pudo comprobar tu cuenta. Comprueba tu conexión y recarga el chat.';
+  list.className='notice';
+  return false;
+ }
 }
 async function loadConversations(){
  const {data:rows,error}=await client.from('creator_conversations').select('id,participant_a,participant_b,updated_at').order('updated_at',{ascending:false});
@@ -148,7 +154,15 @@ document.getElementById('refreshBtn').addEventListener('click',async()=>{
   messages.className='notice';
  }finally{button.disabled=false;}
 });
-(async()=>{if(await requireCreator())await loadConversations();})();
-setInterval(()=>{if(currentUser&&activeConversation)loadMessages();},7000);
+(async()=>{
+ try{if(await requireCreator())await loadConversations();}
+ catch(error){list.textContent='No se pudo abrir el chat. Comprueba tu conexión y recarga la página.';list.className='notice';}
+})();
+setInterval(async()=>{
+ if(currentUser&&activeConversation){
+  try{await loadMessages();}
+  catch(error){console.warn('No se pudieron actualizar los mensajes:',error);}
+ }
+},7000);
 </script>
 </body></html>
