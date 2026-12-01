@@ -18,8 +18,11 @@ THE WALL ! se desarrolla por módulos. El código publicado incluye actualmente:
 - Preparación para añadir más imágenes y vídeos a obras existentes.
 - Interacciones públicas Me gusta y Guardar.
 - Área de cliente con acceso a creaciones propias y favoritos.
+- Modo de lanzamiento cultural preparado en la interfaz: nuevas obras en exposición, sin botones de compra, puja o pedidos.
 
-Las ventas, los pagos, las subastas, Writer/Literature, la administración y la logística internacional son requisitos del producto en desarrollo; no deben considerarse activos hasta que se implementen y prueben.
+**Importante:** el bloqueo visual no sustituye al bloqueo de servidor. La apertura pública debe esperar a verificar que las funciones RPC y políticas de Supabase impiden crear pedidos o pujas directamente.
+
+Las ventas, los pagos, las subastas, Writer/Literature, la administración y la logística internacional siguen fuera de la primera apertura cultural. La interfaz de publicación y las fichas públicas muestran las obras como exposición; la prohibición técnica de operaciones comerciales en Supabase sigue pendiente de auditoría y prueba.
 
 ## Tecnología
 

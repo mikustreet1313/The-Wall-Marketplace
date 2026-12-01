@@ -59,40 +59,10 @@ function stateLabel(order){
  return labels[order.status]||order.status;
 }
 async function loadOrders(){
- list.className='notice';list.textContent='Cargando tus pedidos…';
- try{
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError)throw userError;
-  if(!user){
-   const returnTo=location.pathname+location.search;
-   location.replace('login.html?returnTo='+encodeURIComponent(returnTo));
-   return;
-  }
-  const {data:orders,error}=await client.from('wall_orders')
-   .select('id,buyer_id,seller_id,post_id,product_title,product_format,quantity,unit_price,currency,status,created_at,updated_at,expires_at')
-   .order('created_at',{ascending:false});
-  if(error)throw error;
-  if(!orders?.length){list.textContent='Todavía no tienes pedidos. Cuando crees un pedido o alguien compre una de tus publicaciones, aparecerá aquí.';return;}
-  list.replaceChildren();list.className='';
-  for(const order of orders){
-   const card=document.createElement('article');card.className='order';
-   const details=document.createElement('div');
-   const heading=document.createElement('h2');heading.textContent=order.product_title||'Producto de THE WALL';
-   const direction=document.createElement('p');direction.textContent=order.buyer_id===user.id?'TU COMPRA':'VENTA RECIBIDA';
-   const info=document.createElement('p');info.textContent='Cantidad: '+order.quantity+' · Precio por unidad: '+money(order.unit_price,order.currency)+' · Subtotal de productos (sin envío ni impuestos): '+money(Number(order.unit_price)*Number(order.quantity),order.currency);
-   const format=document.createElement('p');format.textContent='Formato: '+(order.product_format==='DIGITAL'?'Digital':order.product_format==='PHYSICAL'?'Físico':'No especificado')+' · Creado: '+new Date(order.created_at).toLocaleString();
-   details.append(heading,direction,info,format);
-   if(order.status==='PENDING_PAYMENT'&&order.expires_at){
-    const expiry=document.createElement('p');expiry.textContent='Reserva hasta: '+new Date(order.expires_at).toLocaleString()+' · No se ha realizado ningún cobro.';details.append(expiry);
-   }
-   const link=document.createElement('a');link.href='post.html?id='+encodeURIComponent(order.post_id);link.textContent='VER PUBLICACIÓN ↗';details.append(link);
-   const state=document.createElement('span');state.className='state';state.textContent=stateLabel(order);
-   card.append(details,state);list.append(card);
-  }
- }catch(error){
-  list.className='notice';list.textContent='No se pudieron cargar tus pedidos. Comprueba tu conexión e inténtalo de nuevo.';
- }
+ list.className='notice';
+ list.textContent='Las compras, ventas, pedidos y reservas están desactivados durante la apertura cultural de THE WALL. Esta página se habilitará cuando finalicemos la fase comercial.';
 }
+
 document.getElementById('refreshBtn').addEventListener('click',loadOrders);
 loadOrders();
 </script>

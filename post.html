@@ -77,6 +77,8 @@ const titleEl=document.getElementById('title'),metaEl=document.getElementById('m
 function addCommerceItem(label,value){if(value===null||value===undefined||value==='')return;const item=document.createElement('div');item.className='commerce-item';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value;item.append(name,val);commerceGrid.append(item);}
 function money(value,currency){if(value===null||value===undefined)return '';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:currency||'EUR'}).format(Number(value));}catch(e){return Number(value).toFixed(2)+' '+(currency||'EUR');}}
 function showCommerce(post){
+ // Fase de lanzamiento cultural: las obras se muestran como exposición, sin precio, pedidos ni pujas.
+ commerceEl.hidden=true;purchaseControls.hidden=true;return;
  const type=post.publication_type||'SHOWCASE';if(type==='SHOWCASE')return;
  commerceEl.hidden=false;commerceGrid.replaceChildren();
  addCommerceItem('Formato',post.product_format==='DIGITAL'?'Obra digital':'Obra física');
@@ -131,29 +133,8 @@ async function load(){
   statusEl.textContent='No se pudo completar la carga de esta publicación. Comprueba tu conexión y recarga la página.';
  }
 }
-createOrderBtn.addEventListener('click',async()=>{
- if(!loadedPost||loadedPost.publication_type!=='FIXED_PRICE')return;
- const quantity=Number(purchaseQuantity.value);
- if(!Number.isSafeInteger(quantity)||quantity<1){orderFeedback.textContent='Indica una cantidad válida, de al menos una unidad.';return;}
- createOrderBtn.disabled=true;createOrderBtn.textContent='Comprobando…';orderFeedback.textContent='';
- try{
-  const {data:{user},error:userError}=await client.auth.getUser();
-  if(userError)throw userError;
-  if(!user){
-   const returnTo=location.pathname+location.search;
-   location.href='login.html?returnTo='+encodeURIComponent(returnTo);
-   return;
-  }
-  if(user.id===loadedPost.creator_id)throw new Error('No puedes comprar tu propia publicación.');
-  const {data:orderId,error}=await client.rpc('create_fixed_price_order',{p_post_id:loadedPost.id,p_quantity:quantity});
-  if(error)throw error;
-  orderFeedback.textContent='Pedido creado correctamente. Tienes una reserva temporal de 15 minutos. No se ha realizado ningún cobro.';
-  createOrderBtn.textContent='Pedido creado ✓';
-  const link=document.createElement('a');link.href='orders.html';link.textContent='VER MIS PEDIDOS ↗';orderFeedback.append(document.createElement('br'),link);
- }catch(error){
-  orderFeedback.textContent=error.message||'No se pudo crear el pedido. Inténtalo de nuevo.';
-  createOrderBtn.disabled=false;createOrderBtn.textContent='Crear pedido y reservar 15 minutos ↗';
- }
+createOrderBtn?.addEventListener('click',()=>{
+ orderFeedback.textContent='Las compras están desactivadas durante la apertura cultural de THE WALL.';
 });
 load();
 </script>

@@ -47,7 +47,17 @@ Este documento es una lista de pruebas manuales y técnicas. No se debe marcar u
 - [ ] Probar permisos con dos cuentas distintas y sesión anónima.
 - [ ] Confirmar que ningún secreto de servidor aparece en archivos públicos.
 
-## E. No activar antes de cumplir
+## E. Apertura cultural sin comercio
+
+- [ ] Crear una publicación nueva desde el panel de creador y confirmar `publication_type = SHOWCASE`.
+- [ ] Editar una publicación antigua y confirmar que título, modalidad, descripción, visibilidad y galería se guardan sin modificar sus metadatos comerciales existentes.
+- [ ] Abrir una ficha pública de una obra antigua que tuviera precio o subasta y confirmar que no aparece precio ni acción comercial.
+- [ ] Confirmar que no hay enlaces visibles a pedidos/ventas desde HOME, MY WALL, CHAT ni el panel del creador.
+- [ ] Confirmar que `orders.html` no consulta ni muestra pedidos durante la fase cultural.
+- [ ] Desde una sesión de prueba, intentar invocar directamente cualquier RPC de creación de pedidos o pujas y confirmar que el servidor la rechaza. No considerar suficiente el bloqueo de botones.
+- [ ] Verificar en Supabase que no existe ninguna ruta de inserción de pedidos/pujas accesible a `anon` o `authenticated` durante el lanzamiento.
+
+## F. No activar antes de cumplir
 
 - Pagos reales: no activar hasta probar webhooks, idempotencia, reembolsos, disputas y reconciliación.
 - Subastas reales: no activar hasta probar pujas concurrentes, desempate, límite por participante y adjudicación transaccional.
