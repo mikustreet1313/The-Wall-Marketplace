@@ -77,6 +77,8 @@ const titleEl=document.getElementById('title'),metaEl=document.getElementById('m
 function addCommerceItem(label,value){if(value===null||value===undefined||value==='')return;const item=document.createElement('div');item.className='commerce-item';const name=document.createElement('span');name.textContent=label;const val=document.createElement('strong');val.textContent=value;item.append(name,val);commerceGrid.append(item);}
 function money(value,currency){if(value===null||value===undefined)return '';try{return new Intl.NumberFormat(undefined,{style:'currency',currency:currency||'EUR'}).format(Number(value));}catch(e){return Number(value).toFixed(2)+' '+(currency||'EUR');}}
 function showCommerce(post){
+ // Fase de lanzamiento cultural: las obras se muestran como exposición, sin precio, pedidos ni pujas.
+ commerceEl.hidden=true;purchaseControls.hidden=true;return;
  const type=post.publication_type||'SHOWCASE';if(type==='SHOWCASE')return;
  commerceEl.hidden=false;commerceGrid.replaceChildren();
  addCommerceItem('Formato',post.product_format==='DIGITAL'?'Obra digital':'Obra física');
@@ -132,6 +134,8 @@ async function load(){
  }
 }
 createOrderBtn.addEventListener('click',async()=>{
+ // Bloqueo de interfaz durante la apertura cultural sin operaciones comerciales.
+ orderFeedback.textContent='Las compras estarán desactivadas durante la fase de lanzamiento cultural.';return;
  if(!loadedPost||loadedPost.publication_type!=='FIXED_PRICE')return;
  const quantity=Number(purchaseQuantity.value);
  if(!Number.isSafeInteger(quantity)||quantity<1){orderFeedback.textContent='Indica una cantidad válida, de al menos una unidad.';return;}
