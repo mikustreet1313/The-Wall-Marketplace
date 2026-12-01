@@ -95,7 +95,7 @@ async function render(){
   }
  }catch(error){console.error(error);status.textContent='No se pudieron cargar las publicaciones. Inténtalo de nuevo más tarde.'}
 }
-function filterCategory(){const term=(searchInput?.value||'').trim().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();let visible=0;for(const card of posts.children){const hay=card.textContent.normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').toLowerCase();const match=!term||hay.includes(term);card.hidden=!match;if(match)visible++;}if(resultCount)resultCount.textContent=term?visible+' DE '+posts.children.length+' RESULTADOS':posts.children.length+' PUBLICACIONES';}
+function filterCategory(){const term=(searchInput?.value||'').trim().toLowerCase();let visible=0;for(const card of posts.children){const hay=card.textContent.toLowerCase();const match=!term||hay.includes(term);card.hidden=!match;if(match)visible++;}if(resultCount)resultCount.textContent=term?visible+' DE '+posts.children.length+' RESULTADOS':posts.children.length+' PUBLICACIONES';}
 searchInput?.addEventListener('input',filterCategory);document.querySelector('#clearSearch')?.addEventListener('click',()=>{searchInput.value='';filterCategory();searchInput.focus();});
 const style=document.createElement('style');style.textContent='.open-post{display:inline-block;margin-top:8px;padding:10px 0;border-bottom:1px solid var(--orange);color:var(--orange);font:10px "DM Mono";letter-spacing:.1em;text-decoration:none}.open-post:hover{color:var(--ink);border-color:var(--ink)}.post[hidden]{display:none}';document.head.append(style);
 render().then(filterCategory);
