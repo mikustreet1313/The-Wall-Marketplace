@@ -116,14 +116,22 @@ async function loadPosts(){
  if(mediaError)el('postList').insertAdjacentHTML('beforeend','<p class="empty">No se pudo cargar la galería: '+escapeHtml(mediaError.message)+'</p>');
 }
 (async()=>{
- const {data:{session},error:sessionError}=await db.auth.getSession();
- if(sessionError||!session){window.location.replace('creator.html');return;}
- currentUser=session.user;const meta=currentUser.user_metadata||{};
- el('creatorName').textContent=meta.display_name||meta.full_name||currentUser.email||'creador';
- const {data:profile}=await db.from('profiles').select('display_name,role,discipline').eq('id',currentUser.id).maybeSingle();
- if(profile?.display_name)el('creatorName').textContent=profile.display_name;
- if(profile?.role&&profile.role!=='CREATOR')el('accountStatus').textContent='Revisar';
- await loadPosts();
+ try{
+  const {data:{session},error:sessionError}=await db.auth.getSession();
+  if(sessionError)throw sessionError;
+  if(!session){window.location.replace('creator.html');return;}
+  currentUser=session.user;const meta=currentUser.user_metadata||{};
+  el('creatorName').textContent=meta.display_name||meta.full_name||currentUser.email||'creador';
+  const {data:profile,error:profileError}=await db.from('profiles').select('display_name,role,discipline').eq('id',currentUser.id).maybeSingle();
+  if(profileError)throw profileError;
+  if(profile?.display_name)el('creatorName').textContent=profile.display_name;
+  if(profile?.role&&profile.role!=='CREATOR')el('accountStatus').textContent='Revisar';
+  await loadPosts();
+ }catch(error){
+  console.error('No se pudo inicializar el espacio de creador:',error);
+  el('accountStatus').textContent='Error';
+  el('postList').textContent='No se pudo cargar tu espacio. Comprueba tu conexión y recarga la página.';
+ }
 })();
 el('workPublicationType').addEventListener('change',()=>toggleCommerceFields(el('workPublicationType').value,el('publishForm')));
 el('publishForm').addEventListener('submit',async event=>{
