@@ -94,17 +94,40 @@ Dependencia crítica: transacciones/funciones de servidor, reloj de servidor y p
 
 No aplicar un IVA universal ni afirmar que todos los países están habilitados.
 
-## Fase 7 — Preparación para lanzamiento
+## Fase 7 — Lanzamiento público cultural (sin comercio)
 
-- Términos y condiciones.
-- Política de privacidad y cookies.
-- Propiedad intelectual y licencias.
-- Política de envíos, devoluciones y reembolsos.
-- Reglas de subastas.
-- Procedimientos de soporte, reclamaciones y moderación.
-- Pruebas de accesibilidad, seguridad, carga y recuperación.
-- Copias de seguridad y procedimiento de incidentes.
-- Revisión legal/fiscal en las jurisdicciones activadas.
+Esta será la primera apertura pública de THE WALL. La web funcionará como plataforma cultural y editorial, no como marketplace transaccional.
+
+Funciones disponibles:
+- Explorar publicaciones públicas y perfiles de creadores sin registrarse.
+- Consultar noticias, novedades y contenido editorial sobre arte y cultura independiente.
+- Descubrir disciplinas, obras y creadores.
+- Mantener las funciones comunitarias que se decidan habilitar, con sus permisos y controles correspondientes.
+
+Funciones comerciales desactivadas durante esta fase:
+- No se podrán comprar ni vender obras.
+- No se podrán crear pedidos ni reservas de compra.
+- No se aceptarán pagos ni se mostrarán flujos de checkout.
+- No se podrán realizar pujas ni adjudicar subastas.
+- No se generarán etiquetas ni se iniciarán envíos comerciales.
+
+Requisito de seguridad: la desactivación no puede depender únicamente de ocultar botones en HTML. Antes de abrir esta fase se debe aplicar un bloqueo verificable en backend/RPC/RLS para impedir la creación de pedidos y cualquier operación comercial, incluso si alguien llama directamente a una función. Los anuncios de venta o subasta deberán mostrarse como obras en exposición, sin llamada a la acción comercial.
+
+La activación posterior será reversible mediante una configuración controlada y coordinada entre frontend y backend, sin borrar publicaciones ni datos comerciales ya preparados.
+
+## Fase 8 — Preparación y activación del marketplace
+
+Antes de activar compras, ventas, pujas o envíos:
+- Constituir la entidad y cerrar el pacto de socios y responsabilidades.
+- Revisar términos y condiciones, privacidad y cookies.
+- Definir propiedad intelectual y licencias.
+- Aprobar políticas de envíos, devoluciones, reembolsos y subastas.
+- Validar fiscalidad, facturación y obligaciones en España con asesoría especializada.
+- Configurar Stripe Connect y Sendcloud con cuentas y contratos adecuados.
+- Completar pruebas de seguridad, accesibilidad, carga, webhooks y recuperación.
+- Activar primero pagos de prueba; pasar a dinero real solo tras validación legal, técnica y operativa.
+
+El marketplace se habilitará progresivamente. No se activará ninguna operación comercial real solo por haber publicado la web cultural.
 
 ## Orden recomendado de trabajo inmediato
 
