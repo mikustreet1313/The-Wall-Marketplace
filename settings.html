@@ -90,14 +90,19 @@ const supabaseClient=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 function status(id,message,error=false){const el=$(id);el.textContent=message;el.style.color=error?'#b42318':'';}
 async function loadAccount(){
- const {data:{session},error}=await supabaseClient.auth.getSession();
- if(error||!session){window.location.replace('login.html?returnTo='+encodeURIComponent('settings.html'));return;}
- const user=session.user;
- $('currentEmail').textContent=user.email||'No disponible';
- const role=String(user.user_metadata?.role||'').toUpperCase();
- $('currentRole').textContent=role==='CREATOR'?'CREATOR':role==='CUSTOMER'?'CUSTOMER':'No identificado';
- $('newEmail').value=user.email||'';
- status('accountStatus','Sesión activa.');
+ try{
+  const {data:{session},error}=await supabaseClient.auth.getSession();
+  if(error)throw error;
+  if(!session){window.location.replace('login.html?returnTo='+encodeURIComponent('settings.html'));return;}
+  const user=session.user;
+  $('currentEmail').textContent=user.email||'No disponible';
+  const role=String(user.user_metadata?.role||'').toUpperCase();
+  $('currentRole').textContent=role==='CREATOR'?'CREATOR':role==='CUSTOMER'?'CUSTOMER':'No identificado';
+  $('newEmail').value=user.email||'';
+  status('accountStatus','Sesión activa.');
+ }catch(error){
+  status('accountStatus','No se pudo comprobar tu sesión. Comprueba tu conexión e inténtalo de nuevo.',true);
+ }
 }
 $('emailForm').addEventListener('submit',async e=>{
  e.preventDefault();const button=$('emailButton');button.disabled=true;status('emailStatus','Solicitando el cambio…');
@@ -129,13 +134,14 @@ document.getElementById('globalSignOutButton').addEventListener('click',async()=
  const button=document.getElementById('globalSignOutButton');
  button.disabled=true;
  status('globalSignOutStatus','Cerrando sesiones…');
- const {error}=await supabaseClient.auth.signOut({scope:'global'});
- if(error){
-  status('globalSignOutStatus',error.message||'No se pudieron cerrar las sesiones.',true);
+ try{
+  const {error}=await supabaseClient.auth.signOut({scope:'global'});
+  if(error)throw error;
+  window.location.replace('login.html');
+ }catch(error){
+  status('globalSignOutStatus','No se pudieron cerrar las sesiones. Comprueba tu conexión e inténtalo de nuevo.',true);
   button.disabled=false;
-  return;
  }
- window.location.replace('login.html');
 });
 loadAccount();
 </script>
