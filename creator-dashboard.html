@@ -28,7 +28,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 <a class="tile" href="orders.html"><span class="num">03 / MARKET</span><div><h2>Mis ventas y pedidos</h2><p>Consulta los pedidos recibidos como vendedor y tus compras.</p></div><span class="arrow">↗</span></a>
 <a class="tile" href="chat.html"><span class="num">04 / COMMUNITY</span><div><h2>Chat entre creadores</h2><p>Habla en privado con otros creadores de THE WALL.</p></div><span class="arrow">↗</span></a>
 <a class="tile" href="#statistics"><span class="num">04 / INSIGHTS</span><div><h2>Estadísticas</h2><p>Consulta la actividad de tus publicaciones.</p></div><span class="arrow">↗</span></a>
-<a class="tile" href="#profile"><span class="num">05 / IDENTITY</span><div><h2>Mi perfil</h2><p>Tu identidad y presentación como creador.</p></div><span class="arrow">↗</span></a>
+<a class="tile" href="my-wall.html"><span class="num">05 / IDENTITY</span><div><h2>Mi perfil</h2><p>Tu identidad y presentación como creador.</p></div><span class="arrow">↗</span></a>
 <a class="tile" href="#writer"><span class="num">06 / WORDS</span><div><h2>Writer</h2><p>Tu futuro espacio para publicar literatura.</p></div><span class="arrow">↗</span></a>
 </div>
 <section class="section" id="statistics"><div class="section-head"><div><h2>Tu actividad</h2><p>Resumen de tus publicaciones.</p></div><span class="eyebrow">LIVE DATA</span></div><div class="stats"><div class="stat"><strong id="postCount">—</strong><span>Creaciones publicadas</span></div><div class="stat"><strong id="publicCount">—</strong><span>Publicaciones públicas</span></div><div class="stat"><strong id="accountStatus">Activa</strong><span>Estado de la cuenta</span></div></div></section>
@@ -61,7 +61,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,
 </form>
 </section>
 <section class="section" id="sales"><h2>Mis ventas</h2><p class="empty">El panel de ventas se habilitará cuando conectemos el flujo de compra y pagos.</p></section>
-<section class="section" id="profile"><h2>Mi perfil</h2><p class="empty">En el siguiente paso conectaremos aquí la edición de tu perfil público.</p></section>
+<section class="section" id="profile"><h2>Mi perfil</h2><p class="empty">Edita tu nombre visible, biografía y fotografía desde tu espacio MY WALL.</p><p><a class="top-actions" href="my-wall.html">ABRIR MY WALL Y EDITAR PERFIL ↗</a></p></section>
 <section class="section" id="writer"><h2>Writer</h2><p class="empty">El espacio literario estará disponible cuando construyamos el módulo Writer.</p></section>
 <p class="notice">Este es el primer panel privado. Los apartados ya tienen su lugar, pero iremos conectando sus funciones paso a paso para no alterar lo que ya funciona.</p>
 </main>
@@ -124,8 +124,10 @@ async function loadPosts(){
   el('creatorName').textContent=meta.display_name||meta.full_name||currentUser.email||'creador';
   const {data:profile,error:profileError}=await db.from('profiles').select('display_name,role,discipline').eq('id',currentUser.id).maybeSingle();
   if(profileError)throw profileError;
+  if(String(profile?.role||'').toUpperCase()!=='CREATOR'){
+   window.location.replace('my-wall.html');return;
+  }
   if(profile?.display_name)el('creatorName').textContent=profile.display_name;
-  if(profile?.role&&profile.role!=='CREATOR')el('accountStatus').textContent='Revisar';
   await loadPosts();
  }catch(error){
   console.error('No se pudo inicializar el espacio de creador:',error);
