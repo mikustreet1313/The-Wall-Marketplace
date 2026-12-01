@@ -171,10 +171,10 @@ el('publishForm').addEventListener('submit',async event=>{
   button.disabled=false;button.textContent='Publicar creación ↗';
  }
 });
-el('postList').addEventListener('change',event=>{const form=event.target.closest('.edit-work');if(form&&event.target.name==='publication_type')toggleCommerceFields(event.target.value,form);});
+
 el('postList').addEventListener('click',async event=>{
  const card=event.target.closest('.post-card');if(!card)return;
- if(event.target.closest('.edit-toggle')){const form=card.querySelector('.edit-work');form.hidden=!form.hidden;if(!form.hidden)toggleCommerceFields(form.elements.publication_type.value,form);return;}
+ if(event.target.closest('.edit-toggle')){const form=card.querySelector('.edit-work');form.hidden=!form.hidden;return;}
  if(event.target.closest('.cancel-edit')){card.querySelector('.edit-work').hidden=true;return;}
  if(event.target.closest('.delete-work')){
   const id=card.dataset.postId;
