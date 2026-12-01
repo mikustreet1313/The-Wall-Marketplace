@@ -466,11 +466,18 @@ async function loadMyProfile(user){
 }
 
 $('#editProfileBtn').addEventListener('click',async()=>{
-  const form=$('#myProfileForm');
+  const form=$('#myProfileForm'),button=$('#editProfileBtn');
   form.classList.toggle('hidden');
   if(!form.classList.contains('hidden')){
-    const {data:{user}}=await supabaseClient.auth.getUser();
-    if(user)await loadMyProfile(user);
+    button.disabled=true;
+    try{
+      const {data:{user},error}=await supabaseClient.auth.getUser();
+      if(error)throw error;
+      if(user)await loadMyProfile(user);
+      else showStatus('#profileStatus','Inicia sesión para editar tu perfil.',true);
+    }catch(error){
+      showStatus('#profileStatus','No se pudo cargar el perfil para editarlo. Comprueba tu conexión e inténtalo de nuevo.',true);
+    }finally{button.disabled=false;}
   }
 });
 $('#cancelProfileBtn').addEventListener('click',()=>{$('#myProfileForm').classList.add('hidden');$('#profileStatus').textContent='';});
