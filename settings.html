@@ -96,8 +96,10 @@ async function loadAccount(){
   if(!session){window.location.replace('login.html?returnTo='+encodeURIComponent('settings.html'));return;}
   const user=session.user;
   $('currentEmail').textContent=user.email||'No disponible';
-  const role=String(user.user_metadata?.role||'').toUpperCase();
-  $('currentRole').textContent=role==='CREATOR'?'CREATOR':role==='CUSTOMER'?'CUSTOMER':'No identificado';
+  const {data:profile,error:profileError}=await supabaseClient.from('profiles').select('role').eq('id',user.id).maybeSingle();
+  if(profileError)throw profileError;
+  const role=String(profile?.role||user.user_metadata?.role||'').toUpperCase();
+  $('currentRole').textContent=role==='CREATOR'?'CREATOR':role==='CUSTOMER'?'CUSTOMER':role==='ADMIN'?'ADMIN':'No identificado';
   $('newEmail').value=user.email||'';
   status('accountStatus','Sesión activa.');
  }catch(error){
