@@ -533,22 +533,25 @@ $('#creatorForm').addEventListener('submit',async e=>{
   const email=$('#creatorEmail').value.trim();
   const password=$('#creatorPassword').value;
   const discipline=$('#creatorDiscipline').value.trim();
-  const {data,error}=await supabaseClient.auth.signUp({
-    email,password,
-    options:{data:{
-      display_name:name,role:'CREATOR',discipline,
-      main_vision:mainVision,secondary_visions:secondary,
-      five_year_vision:$('#creatorFuture').value.trim()
-    }}
-  });
-  if(submit)submit.disabled=false;
-  if(error){showStatus('#creatorStatus',error.message,true);return;}
-  if(data.session){
-    showMyWall(data.user);
-    showStatus('#creatorStatus','¡Cuenta creada! Ya has iniciado sesión.');
-  }else{
-    showStatus('#creatorStatus','Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.');
-  }
+  try{
+    const {data,error}=await supabaseClient.auth.signUp({
+      email,password,
+      options:{data:{
+        display_name:name,role:'CREATOR',discipline,
+        main_vision:mainVision,secondary_visions:secondary,
+        five_year_vision:$('#creatorFuture').value.trim()
+      }}
+    });
+    if(error){showStatus('#creatorStatus',error.message,true);return;}
+    if(data.session){
+      showMyWall(data.user);
+      showStatus('#creatorStatus','¡Cuenta creada! Ya has iniciado sesión.');
+    }else{
+      showStatus('#creatorStatus','Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.');
+    }
+  }catch(error){
+    showStatus('#creatorStatus','No se pudo completar el registro. Comprueba tu conexión e inténtalo de nuevo.',true);
+  }finally{if(submit)submit.disabled=false;}
 });
 
 $('#customerForm').addEventListener('submit',async e=>{
@@ -559,21 +562,24 @@ $('#customerForm').addEventListener('submit',async e=>{
   const name=$('#customerName').value.trim();
   const email=$('#customerEmail').value.trim();
   const password=$('#customerPassword').value;
-  const {data,error}=await supabaseClient.auth.signUp({
-    email,password,
-    options:{data:{
-      display_name:name,role:'CUSTOMER',
-      categories:customerCats,location:$('#customerLocation').value.trim()
-    }}
-  });
-  if(submit)submit.disabled=false;
-  if(error){showStatus('#customerStatus',error.message,true);return;}
-  if(data.session){
-    showMyWall(data.user);
-    showStatus('#customerStatus','¡Cuenta creada! Ya has iniciado sesión.');
-  }else{
-    showStatus('#customerStatus','Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.');
-  }
+  try{
+    const {data,error}=await supabaseClient.auth.signUp({
+      email,password,
+      options:{data:{
+        display_name:name,role:'CUSTOMER',
+        categories:customerCats,location:$('#customerLocation').value.trim()
+      }}
+    });
+    if(error){showStatus('#customerStatus',error.message,true);return;}
+    if(data.session){
+      showMyWall(data.user);
+      showStatus('#customerStatus','¡Cuenta creada! Ya has iniciado sesión.');
+    }else{
+      showStatus('#customerStatus','Cuenta creada. Revisa tu correo para confirmar el registro y después inicia sesión.');
+    }
+  }catch(error){
+    showStatus('#customerStatus','No se pudo completar el registro. Comprueba tu conexión e inténtalo de nuevo.',true);
+  }finally{if(submit)submit.disabled=false;}
 });
 
 $('#loginForm').addEventListener('submit',async e=>{
@@ -581,24 +587,34 @@ $('#loginForm').addEventListener('submit',async e=>{
   const submit=e.submitter;
   if(submit)submit.disabled=true;
   showStatus('#loginStatus','Iniciando sesión…');
-  const {data,error}=await supabaseClient.auth.signInWithPassword({
-    email:$('#loginEmail').value.trim(),
-    password:$('#loginPassword').value
-  });
-  if(submit)submit.disabled=false;
-  if(error){showStatus('#loginStatus',error.message,true);return;}
-  showMyWall(data.user);
-  $('#loginForm').classList.add('hidden');
-  $('#savedMessage').textContent='Sesión iniciada correctamente.';
-  $('#savedMessage').classList.remove('hidden');
+  try{
+    const {data,error}=await supabaseClient.auth.signInWithPassword({
+      email:$('#loginEmail').value.trim(),
+      password:$('#loginPassword').value
+    });
+    if(error){showStatus('#loginStatus',error.message,true);return;}
+    showMyWall(data.user);
+    $('#loginForm').classList.add('hidden');
+    $('#savedMessage').textContent='Sesión iniciada correctamente.';
+    $('#savedMessage').classList.remove('hidden');
+  }catch(error){
+    showStatus('#loginStatus','No se pudo iniciar sesión. Comprueba tu conexión e inténtalo de nuevo.',true);
+  }finally{if(submit)submit.disabled=false;}
 });
 
 $('#navLogoutBtn').addEventListener('click',()=>$('#logoutBtn').click());
 
 $('#logoutBtn').addEventListener('click',async()=>{
-  const {error}=await supabaseClient.auth.signOut();
-  if(error){alert(error.message);return;}
-  window.location.replace('login.html');
+  const button=$('#logoutBtn');
+  button.disabled=true;
+  try{
+    const {error}=await supabaseClient.auth.signOut();
+    if(error)throw error;
+    window.location.replace('login.html');
+  }catch(error){
+    alert('No se pudo cerrar la sesión. Comprueba tu conexión e inténtalo de nuevo.');
+    button.disabled=false;
+  }
 });
 
 supabaseClient.auth.getSession().then(({data})=>{if(!data.session){window.location.replace('login.html');return;}showMyWall(data.session.user);});
