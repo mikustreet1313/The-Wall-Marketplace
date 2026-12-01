@@ -76,17 +76,27 @@ form.addEventListener('submit',async event=>{
  submit.disabled=true;
  status.style.color='';
  status.textContent='Comprobando tus datos…';
- const {data,error}=await supabaseClient.auth.signInWithPassword({
-  email:document.getElementById('email').value.trim(),
-  password:document.getElementById('password').value
- });
- submit.disabled=false;
- if(error){status.style.color='#b42318';status.textContent=error.message;return;}
- status.textContent='Sesión iniciada. Volviendo a THE WALL…';
- window.location.replace(returnTo);
+ try{
+  const {error}=await supabaseClient.auth.signInWithPassword({
+   email:document.getElementById('email').value.trim(),
+   password:document.getElementById('password').value
+  });
+  if(error)throw error;
+  status.textContent='Sesión iniciada. Volviendo a THE WALL…';
+  window.location.replace(returnTo);
+ }catch(error){
+  status.style.color='#b42318';
+  status.textContent=error.message||'No se pudo iniciar sesión. Comprueba tu conexión e inténtalo de nuevo.';
+ }finally{
+  submit.disabled=false;
+ }
 });
-supabaseClient.auth.getSession().then(({data})=>{
+supabaseClient.auth.getSession().then(({data,error})=>{
+ if(error)throw error;
  if(data.session)window.location.replace(returnTo);
+}).catch(error=>{
+ status.style.color='#b42318';
+ status.textContent=error.message||'No se pudo comprobar tu sesión. Recarga la página e inténtalo de nuevo.';
 });
 </script>
 </body>
