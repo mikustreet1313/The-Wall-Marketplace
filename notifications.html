@@ -21,24 +21,46 @@ function safeNotificationLink(value){
 }
 function dateLabel(s){return new Date(s).toLocaleString();}
 async function load(){
- const {data:{user},error:authError}=await client.auth.getUser();
- if(authError||!user){location.replace('login.html?returnTo='+encodeURIComponent(location.pathname+location.search));return;}
- const {data,error}=await client.from('wall_notifications').select('id,notification_type,title,body,link,created_at,read_at').order('created_at',{ascending:false}).limit(100);
- if(error){list.textContent='No se pudieron cargar las notificaciones: '+error.message;return;}
- list.replaceChildren();list.className='';
- if(!data?.length){list.textContent='Todavía no tienes notificaciones.';list.className='notice';return;}
- for(const n of data){
-  const a=document.createElement('a');a.className='notification '+(n.read_at?'read':'unread');const targetLink=safeNotificationLink(n.link);a.href=targetLink;
-  const dot=document.createElement('span');dot.className='dot';
-  const content=document.createElement('div');const h=document.createElement('h2');h.textContent=n.title||'Notificación';
-  const p=document.createElement('p');p.textContent=n.body||'';
-  const time=document.createElement('time');time.textContent=dateLabel(n.created_at);
-  content.append(h,p,time);a.append(dot,content);
-  a.addEventListener('click',async e=>{if(!n.read_at){e.preventDefault();await client.rpc('mark_wall_notification_read',{p_notification_id:n.id});location.href=targetLink;}});
-  list.append(a);
+ try{
+  const {data:{user},error:authError}=await client.auth.getUser();
+  if(authError)throw authError;
+  if(!user){location.replace('login.html?returnTo='+encodeURIComponent(location.pathname+location.search));return;}
+  const {data,error}=await client.from('wall_notifications').select('id,notification_type,title,body,link,created_at,read_at').order('created_at',{ascending:false}).limit(100);
+  if(error)throw error;
+  list.replaceChildren();list.className='';
+  if(!data?.length){list.textContent='Todavía no tienes notificaciones.';list.className='notice';return;}
+  for(const n of data){
+   const a=document.createElement('a');a.className='notification '+(n.read_at?'read':'unread');const targetLink=safeNotificationLink(n.link);a.href=targetLink;
+   const dot=document.createElement('span');dot.className='dot';
+   const content=document.createElement('div');const h=document.createElement('h2');h.textContent=n.title||'Notificación';
+   const p=document.createElement('p');p.textContent=n.body||'';
+   const time=document.createElement('time');time.textContent=dateLabel(n.created_at);
+   content.append(h,p,time);a.append(dot,content);
+   a.addEventListener('click',async e=>{
+    if(!n.read_at){
+     e.preventDefault();
+     try{const {error:readError}=await client.rpc('mark_wall_notification_read',{p_notification_id:n.id});if(readError)throw readError;}
+     catch(error){console.warn('No se pudo marcar la notificación como leída:',error.message);}
+     location.href=targetLink;
+    }
+   });
+   list.append(a);
+  }
+ }catch(error){
+  list.className='notice';list.textContent='No se pudieron cargar las notificaciones. Comprueba tu conexión e inténtalo de nuevo.';
  }
 }
-document.getElementById('refresh').addEventListener('click',load);
-document.getElementById('markAll').addEventListener('click',async()=>{const {error}=await client.rpc('mark_all_wall_notifications_read');if(error){alert('No se pudieron marcar: '+error.message);return;}await load();});
+document.getElementById('refresh').addEventListener('click',async()=>{
+ const button=document.getElementById('refresh');button.disabled=true;
+ try{await load();}finally{button.disabled=false;}
+});
+document.getElementById('markAll').addEventListener('click',async()=>{
+ const button=document.getElementById('markAll');button.disabled=true;
+ try{
+  const {error}=await client.rpc('mark_all_wall_notifications_read');if(error)throw error;
+  await load();
+ }catch(error){alert('No se pudieron marcar las notificaciones. Comprueba tu conexión e inténtalo de nuevo.');}
+ finally{button.disabled=false;}
+});
 load();
 </script></body></html>
