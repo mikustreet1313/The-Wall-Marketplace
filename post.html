@@ -100,6 +100,7 @@ function showCommerce(post){
 }
 async function loadMedia(path){const {data,error}=await client.storage.from('wall media').download(path);if(error)throw error;return URL.createObjectURL(data);}
 async function load(){
+ try{
  if(!id||!/^[0-9a-f-]{36}$/i.test(id)){titleEl.textContent='Publicación no disponible';statusEl.textContent='El enlace no es válido.';return;}
  const coreResult=await client.from('wall_posts').select('id,creator_id,title,content,category,media_url,created_at,visibility,scheduled_at').eq('id',id).maybeSingle();
  if(coreResult.error||!coreResult.data){titleEl.textContent='Publicación no disponible';statusEl.textContent='No se pudo cargar la publicación: '+(coreResult.error?.message||'No se encontró la obra.');return;}
@@ -124,6 +125,10 @@ async function load(){
  if(user&&user.id===post.creator_id){
   purchaseControls.hidden=true;
   if(post.publication_type==='FIXED_PRICE')orderFeedback.textContent='Esta es tu publicación. No puedes comprar tu propia obra.';
+ }
+ }catch(error){
+  console.error('No se pudo completar la carga de la publicación:',error);
+  statusEl.textContent='No se pudo completar la carga de esta publicación. Comprueba tu conexión y recarga la página.';
  }
 }
 createOrderBtn.addEventListener('click',async()=>{
