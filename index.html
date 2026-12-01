@@ -463,11 +463,18 @@ async function loadMyProfile(user){
 }
 
 $('#editProfileBtn').addEventListener('click',async()=>{
-  const form=$('#myProfileForm');
+  const form=$('#myProfileForm'),button=$('#editProfileBtn');
   form.classList.toggle('hidden');
   if(!form.classList.contains('hidden')){
-    const {data:{user}}=await supabaseClient.auth.getUser();
-    if(user)await loadMyProfile(user);
+    button.disabled=true;
+    try{
+      const {data:{user},error}=await supabaseClient.auth.getUser();
+      if(error)throw error;
+      if(user)await loadMyProfile(user);
+      else showStatus('#profileStatus','Inicia sesión para editar tu perfil.',true);
+    }catch(error){
+      showStatus('#profileStatus','No se pudo cargar el perfil para editarlo. Comprueba tu conexión e inténtalo de nuevo.',true);
+    }finally{button.disabled=false;}
   }
 });
 $('#cancelProfileBtn').addEventListener('click',()=>{$('#myProfileForm').classList.add('hidden');$('#profileStatus').textContent='';});
@@ -580,7 +587,13 @@ $('#logoutBtn').addEventListener('click',async()=>{
   $('#join').scrollIntoView({behavior:'smooth'});
 });
 
-supabaseClient.auth.getSession().then(({data})=>showMyWall(data.session?.user||null));
+supabaseClient.auth.getSession().then(({data,error})=>{
+  if(error)throw error;
+  showMyWall(data.session?.user||null);
+}).catch(error=>{
+  console.warn('No se pudo comprobar la sesión inicial:',error);
+  showMyWall(null);
+});
 loadPublicPosts();
 supabaseClient.auth.onAuthStateChange((_event,session)=>{showMyWall(session?.user||null);loadPublicPosts();});
 $('#locateBtn').addEventListener('click',()=>{const s=$('#locationStatus');if(!navigator.geolocation){s.textContent='Tu navegador no permite obtener la ubicación. Escribe tu ciudad manualmente.';return}s.textContent='Esperando permiso de ubicación…';navigator.geolocation.getCurrentPosition(pos=>{s.textContent='Ubicación detectada. Añade el nombre de tu ciudad si quieres afinar la búsqueda.';$('#customerLocation').value=`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`},()=>{s.textContent='No se pudo acceder a la ubicación. Puedes escribir tu ciudad manualmente.'},{enableHighAccuracy:false,timeout:10000})});
