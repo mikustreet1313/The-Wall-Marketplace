@@ -69,9 +69,14 @@ async function load(){
     const chatBtn=document.createElement('button');chatBtn.type='button';chatBtn.className='chat-cta';chatBtn.textContent='ABRIR CHAT CON EL CREADOR ↗';
     chatBtn.addEventListener('click',async()=>{
      chatBtn.disabled=true;chatBtn.textContent='ABRIENDO CHAT…';
-     const {data:conversationId,error}=await client.rpc('create_creator_conversation',{p_other_creator_id:id});
-     if(error){alert(error.message);chatBtn.disabled=false;chatBtn.textContent='ABRIR CHAT CON EL CREADOR ↗';return;}
-     location.href='chat.html?conversation='+encodeURIComponent(conversationId);
+     try{
+      const {data:conversationId,error}=await client.rpc('create_creator_conversation',{p_other_creator_id:id});
+      if(error)throw error;
+      location.href='chat.html?conversation='+encodeURIComponent(conversationId);
+     }catch(error){
+      alert('No se pudo abrir el chat. Comprueba tu conexión e inténtalo de nuevo.');
+      chatBtn.disabled=false;chatBtn.textContent='ABRIR CHAT CON EL CREADOR ↗';
+     }
     });
     actionsEl.append(chatBtn);
    }
