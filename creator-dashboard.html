@@ -218,6 +218,7 @@ el('postList').addEventListener('submit',async event=>{
    await db.storage.from('wall media').remove(uploadedPaths);
    btn.disabled=false;btn.textContent='Guardar cambios';msg.textContent='Los datos de la obra se guardaron, pero no se pudo añadir la galería: '+mediaError.message;return;
   }
+  uploadedPaths.length=0;
  }
  await loadPosts();
  }catch(unexpectedError){
