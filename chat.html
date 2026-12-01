@@ -131,12 +131,23 @@ async function loadMessages(){
 form.addEventListener('submit',async e=>{
  e.preventDefault();const body=input.value.trim();if(!body||!activeConversation)return;
  sendBtn.disabled=true;
- const {error}=await client.from('creator_messages').insert({conversation_id:activeConversation,sender_id:currentUser.id,body});
- sendBtn.disabled=false;
- if(error){alert('No se pudo enviar el mensaje: '+error.message);return;}
- input.value='';await loadMessages();await loadConversations();
+ try{
+  const {error}=await client.from('creator_messages').insert({conversation_id:activeConversation,sender_id:currentUser.id,body});
+  if(error)throw error;
+  input.value='';await loadMessages();await loadConversations();
+ }catch(error){
+  alert('No se pudo enviar el mensaje. Comprueba tu conexión e inténtalo de nuevo.');
+ }finally{sendBtn.disabled=false;}
 });
-document.getElementById('refreshBtn').addEventListener('click',async()=>{await loadConversations();if(activeConversation)await loadMessages();});
+document.getElementById('refreshBtn').addEventListener('click',async()=>{
+ const button=document.getElementById('refreshBtn');button.disabled=true;
+ try{
+  await loadConversations();if(activeConversation)await loadMessages();
+ }catch(error){
+  messages.textContent='No se pudo actualizar el chat. Comprueba tu conexión e inténtalo de nuevo.';
+  messages.className='notice';
+ }finally{button.disabled=false;}
+});
 (async()=>{if(await requireCreator())await loadConversations();})();
 setInterval(()=>{if(currentUser&&activeConversation)loadMessages();},7000);
 </script>
