@@ -8,7 +8,7 @@
 a:focus-visible,button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--orange,#ff5a1f);outline-offset:3px}button:disabled{opacity:.55;cursor:not-allowed}
 </style><script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script></head><body>
 <header class="topbar"><a class="logo" href="index.html">THE WALL<span> !</span></a><nav class="nav"><a href="explore.html">EXPLORE</a><a href="my-wall.html">MY WALL</a><a href="chat.html">CHAT</a></nav></header>
-<main><div class="eyebrow">THE WALL ! · PERSONAL INBOX</div><h1>NOTIFICACIONES.</h1><p class="intro">Tus avisos privados. Solo tú puedes verlos.</p><div class="actions"><button id="refresh">Actualizar ↻</button><button id="markAll">Marcar todas como leídas</button></div><div id="list" class="notice">Cargando notificaciones…</div></main>
+<main><div class="eyebrow">THE WALL ! · PERSONAL INBOX</div><h1>NOTIFICACIONES.</h1><p class="intro">Tus avisos privados. Solo tú puedes verlos.</p><div class="actions"><button type="button" id="refresh">Actualizar ↻</button><button type="button" id="markAll">Marcar todas como leídas</button></div><div id="list" class="notice">Cargando notificaciones…</div></main>
 <script>
 const client=window.supabase.createClient('https://qefvmxppuqmximwlinla.supabase.co','sb_publishable_taFYDEBZXdx6CIYXXJT7cA_LWFUTqG_');
 const list=document.getElementById('list');
