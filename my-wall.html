@@ -617,7 +617,15 @@ $('#logoutBtn').addEventListener('click',async()=>{
   }
 });
 
-supabaseClient.auth.getSession().then(({data})=>{if(!data.session){window.location.replace('login.html');return;}showMyWall(data.session.user);});
+supabaseClient.auth.getSession().then(({data,error})=>{
+ if(error)throw error;
+ if(!data.session){window.location.replace('login.html');return;}
+ showMyWall(data.session.user);
+}).catch(error=>{
+ console.error('No se pudo comprobar la sesión de MY WALL:',error);
+ const status=$('#publicPostsStatus');
+ if(status)status.textContent='No se pudo comprobar tu sesión. Comprueba tu conexión y recarga la página.';
+});
 loadPublicPosts();
 supabaseClient.auth.onAuthStateChange((_event,session)=>{showMyWall(session?.user||null);loadPublicPosts();});
 $('#locateBtn').addEventListener('click',()=>{const s=$('#locationStatus');if(!navigator.geolocation){s.textContent='Tu navegador no permite obtener la ubicación. Escribe tu ciudad manualmente.';return}s.textContent='Esperando permiso de ubicación…';navigator.geolocation.getCurrentPosition(pos=>{s.textContent='Ubicación detectada. Añade el nombre de tu ciudad si quieres afinar la búsqueda.';$('#customerLocation').value=`${pos.coords.latitude.toFixed(4)}, ${pos.coords.longitude.toFixed(4)}`},()=>{s.textContent='No se pudo acceder a la ubicación. Puedes escribir tu ciudad manualmente.'},{enableHighAccuracy:false,timeout:10000})});
